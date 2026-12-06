@@ -1787,7 +1787,7 @@ html,body{background:var(--gFFFFFF);font-family:'Inter',sans-serif;font-weight:4
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_BUILD='2026-11-06.1';  // bump on every deploy — drives auto-update
+const APP_BUILD='2026-12-06.1';  // bump on every deploy — drives auto-update
 const LIBRARY=[
   {id:'flat-bench',name:'Flat Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'middle',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle flat, feet planted, shoulder blades tucked and down.',cues:['Bar touches mid-chest at nipple line','Drive feet through floor for leg drive','Elbows at ~45° to torso','2 seconds down · pause · explode up']}},
   {id:'inc-bench',name:'Incline Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'upper',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle 30–45° (not higher — shifts to front delts).',cues:['Feet planted, shoulder blades tucked','Bar touches upper chest (below collarbone)','Drive bar in slight arc back over shoulders','Focus contraction on upper chest']}},
@@ -2028,6 +2028,11 @@ const LIBRARY=[
   {id:'toes-to-bar',name:'Toes-to-Bar',muscle:'abs',secondary:["lats"],type:'ISOLATION',equipment:'BODYWEIGHT',form:{primary:'Hang and bring your toes to the bar.',cues:["Straight legs", "Control the swing", "Touch the bar", "Slow down"]}},
   {id:'farmers-carry',name:"Farmer's Carry",muscle:'forearms',secondary:["traps", "abs"],type:'COMPOUND',equipment:'DUMBBELL',form:{primary:'Heavy DBs, walk. Log metres or seconds as reps.',cues:["Stand tall", "Shoulders down", "Short quick steps", "Don't let them swing"]}},
   {id:'dead-hang',name:'Dead Hang',muscle:'forearms',secondary:["lats"],type:'ISOLATION',equipment:'BODYWEIGHT',form:{primary:'Hang from a bar. Log seconds as reps.',cues:["Full grip", "Shoulders slightly engaged", "Breathe", "Add weight when easy"]}},
+  {id:'gr-farmer',name:"Farmer's Walk",muscle:'forearms',secondary:['traps','abs'],type:'COMPOUND',equipment:'DUMBBELL',form:{primary:'Heavy, tall, quick steps. Log metres as reps.',cues:['Heavy DBs or handles','Stand tall, shoulders down','Short quick steps','Crush the handles']}},
+  {id:'gr-neck',name:'Neck 4-Way (band/plate)',muscle:'traps',type:'ISOLATION',equipment:'BODYWEIGHT',form:{primary:'Light and controlled — front, back, both sides.',cues:['Band or light plate','Slow, full range','No jerking','15 reps each direction']}},
+  {id:'gr-box-jump',name:'Box / Broad Jump',muscle:'quads',secondary:['glutes','calves'],type:'COMPOUND',equipment:'BODYWEIGHT',form:{primary:'Max intent every rep, full rest.',cues:['Swing arms hard','Land soft and quiet','Step down, reset','Quality over volume']}},
+  {id:'gr-mb-rot',name:'Med Ball Rotational Throw',muscle:'abs',secondary:['front-delts'],type:'COMPOUND',equipment:'BODYWEIGHT',form:{primary:'Throw from the hips, not the arms.',cues:['Side-on to a wall','Load the back hip','Rotate and throw hard','Catch and reset']}},
+  {id:'gr-sandbag-carry',name:'Sandbag Bear-Hug Carry',muscle:'abs',secondary:['lats','traps','quads'],type:'COMPOUND',equipment:'BODYWEIGHT',form:{primary:'Greco lift/throw position. Log metres as reps.',cues:['Hug the bag high on the chest','Squeeze arms and lats','Brace, short steps','Do not lean back']}},
   {id:'power-clean',name:'Power Clean',muscle:'traps',secondary:["glutes", "quads", "hamstrings"],type:'COMPOUND',equipment:'BARBELL',form:{primary:'Explosive pull from floor to front rack.',cues:["Bar close to body", "Explode through hips", "Pull under fast", "Catch in quarter squat"]}},
   {id:'sled-push',name:'Sled Push',muscle:'quads',secondary:["glutes", "calves"],type:'COMPOUND',equipment:'MACHINE',form:{primary:'Log metres as reps.',cues:["Low body angle", "Arms locked", "Drive with the legs", "Short powerful steps"]}},
   // More lifts — the long tail people actually do in the gym
@@ -2806,6 +2811,39 @@ const PROGRAMS=[
         {libId:'leg-ext',name:'Leg Extension',targetSets:3,targetReps:'12-15'},
         {libId:'seated-calf',name:'Seated Calf Raise',targetSets:4,targetReps:'12-20'}]},
       {dayNum:7,name:'REST',muscles:'Recovery',subtitle:'One day. Use it well.',type:'rest',exercises:[]}
+    ]
+  },
+  {
+    id:'gr-bryting',
+    name:'GRESK-ROMERSK',
+    author:'3-årsplan 2026–2029',
+    description:'Styrke A man, B fre, C lør. Bryting i Ski tir/tor og solo-økt ons ligger i ukeplanen. Hver muskelgruppe 2× i uka med ~10 harde sett.',
+    schedule:[
+      {dayNum:1,name:'STYRKE A',muscles:'Tung helkropp · mandag',subtitle:'~60 min · 2 reps i reserve',type:'train',exercises:[
+        {libId:'power-clean',name:'Frivending',targetSets:5,targetReps:'3',primary:true,tag:'PRIMARY'},
+        {libId:'squat',name:'Knebøy',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
+        {libId:'flat-bench',name:'Benk',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
+        {libId:'x-weighted-pull-up',name:'Vektet pull-ups',targetSets:4,targetReps:'5-8'},
+        {libId:'rdl',name:'Rumensk markløft',targetSets:3,targetReps:'6-8'},
+        {libId:'gr-neck',name:'Nakke 4 veier',targetSets:2,targetReps:'15'},
+        {libId:'gr-farmer',name:"Farmer's walk",targetSets:3,targetReps:'30m'}]},
+      {dayNum:2,name:'STYRKE B',muscles:'Overkropp + grep · fredag',subtitle:'~60 min · muskelvekst',type:'train',exercises:[
+        {libId:'inc-db',name:'Skrå benk, manualer',targetSets:3,targetReps:'8-12',primary:true,tag:'PRIMARY'},
+        {libId:'row-chest-supported',name:'Brystsupportert roing',targetSets:4,targetReps:'8-12',primary:true,tag:'PRIMARY'},
+        {libId:'dips',name:'Dips',targetSets:3,targetReps:'8-12'},
+        {libId:'lat-pulldown',name:'Nedtrekk',targetSets:3,targetReps:'10-12'},
+        {libId:'hammer',name:'Hammercurl',targetSets:3,targetReps:'10-12'},
+        {libId:'x-towel-hang',name:'Håndkle-hang',targetSets:3,targetReps:'max'},
+        {libId:'shrug-db',name:'Shrugs',targetSets:3,targetReps:'12'},
+        {libId:'pallof-press',name:'Pallof press',targetSets:3,targetReps:'12/side'}]},
+      {dayNum:3,name:'STYRKE C',muscles:'Underkropp + eksplosiv · lørdag',subtitle:'~60 min · full hvile på hopp',type:'train',exercises:[
+        {libId:'gr-box-jump',name:'Boks- eller lengdehopp',targetSets:4,targetReps:'3',primary:true,tag:'PRIMARY'},
+        {libId:'dl',name:'Markløft',targetSets:4,targetReps:'3-5',primary:true,tag:'PRIMARY'},
+        {libId:'leg-press',name:'Beinpress',targetSets:3,targetReps:'10-12'},
+        {libId:'bulgarian',name:'Bulgarsk utfall',targetSets:3,targetReps:'8-10'},
+        {libId:'hip-thrust',name:'Hip thrust',targetSets:3,targetReps:'8-12'},
+        {libId:'gr-sandbag-carry',name:'Sandsekk bjørneklem-bæring',targetSets:3,targetReps:'20m'},
+        {libId:'gr-mb-rot',name:'Medisinball rotasjonskast',targetSets:3,targetReps:'5/side'}]}
     ]
   },
   {
@@ -6916,6 +6954,8 @@ if(new URLSearchParams(location.search).get('reset')==='DELETE'){
   history.replaceState(null,'',location.pathname);
 }
 load();
+// One-time: move onto the wrestling plan (3-årsplan). History stays; a workout in progress is never interrupted.
+try{ if(!state.grPlanOn && !(state.history||[]).some(h=>h&&h.partial)){ state.grPlanOn=1; state.activeProgramId='gr-bryting'; delete state.dayAnchor; loadDay(0); } }catch(e){}
 if(!state.introSeen&&state.history.length===0)document.getElementById('intro').classList.remove('hidden');
 else document.getElementById('intro').classList.add('hidden');
 document.getElementById('avatar-btn').textContent=avatarInitial();

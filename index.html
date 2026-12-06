@@ -175,6 +175,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 .lesson{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 4px 4px 8px;border-radius:7px;background:color-mix(in srgb,var(--c) 15%,var(--bg));border-left:3px solid var(--c);cursor:pointer}
 .lesson .tt{line-height:1.25}.lesson small{display:block;color:var(--mut)}
 .prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0 10px}.prog i{display:block;height:100%;background:var(--c)}
+.grph{font-size:14px;margin:0 0 8px}.grl{margin:0 0 8px;padding-left:18px;font-size:14px}.grl li{margin:2px 0}.grt summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}.gts{overflow-x:auto}.gt{border-collapse:collapse;font-size:13px}.gt th,.gt td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.gt th{font-weight:600;color:var(--mut)}.gt input{width:62px;padding:4px 6px;font:inherit;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 /* trening */
 #v-trening .tbar{display:flex;align-items:center;gap:8px;padding:6px max(2vw,10px);border-bottom:1px solid var(--line);font-size:14px;overflow-x:auto}
@@ -377,7 +378,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-06.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-06.4';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -419,6 +420,53 @@ function trainRecs(){const r=[];
  return r}
 const TR_KINDS=[['styrke','Styrke'],['int','Intervaller'],['xbryt','Ekstra bryting']];
 
+
+/* ---------- 3-årsplan: gresk-romersk bryting (2026–2029) ---------- */
+const GR={
+ A:"Frivending 5×3 (eksplosivt, først) · Knebøy 4×4–6 · Benk 4×4–6 · Vektet pull-ups 4×5–8 · Rumensk markløft 3×6–8 · Nakke 4 veier 2×15 · Farmer's walk 3×30 m",
+ B:"Skrå benk manualer 3×8–12 · Brystsupportert roing 4×8–12 · Dips 3×8–12 · Nedtrekk 3×10–12 · Hammercurl 3×10–12 · Håndkle-hang 3×maks · Shrugs 3×12 · Pallof press 3×12/side",
+ C:"Boks-/lengdehopp 4×3 · Markløft 4×3–5 · Beinpress 3×10–12 · Bulgarsk utfall 3×8–10/side · Hip thrust 3×8–12 · Sandsekk bjørneklem-bæring 3×20 m · Medisinball rotasjonskast 3×5/side",
+ solo:"Maks 7/10, bryting i morgen. Oppvarming 10 · teknikk 20 · kampintervaller 37 s/14 s 12–15 · styrke 10–15 · nedtrapping 5. Kopier prompten fra Oversikt.",
+ goals:['2027: Medalje i junior-NM + første internasjonale turnering','2028: Junior-NM-gull, senior-NM-medalje, uttak til junior-EM','2029: Medalje i junior-EM og U20-VM'],
+ phases:[{to:'2027-12-31',p:'Des 2026–des 2027',f:'Teknikk, grunnposisjoner, mye sparring',m:'5–6',k:'Norske stevner, junior-NM'},
+  {to:'2028-12-31',p:'2028',f:'Kampvolum, taktikk, treningsleirer i utlandet',m:'6–8',k:'Nordisk, internasjonale turneringer, senior-NM'},
+  {to:'2099-12-31',p:'2029',f:'Toppe formen mot målmesterskap',m:'6–8',k:'Junior-EM, U20-VM'}],
+ tests:['Knebøy 1RM (kg)','Benk 1RM (kg)','Pull-ups maks (reps)','Gripstyrke (kg)','Svikthopp (cm)','3000 m (min:s)','Kamper brytt/vunnet'],
+ prompt:`Du er en erfaren trener i gresk-romersk bryting og styrke/kondisjon. Lag én solo-økt for meg i dag.
+
+Om meg: 17 år, 85 kg, gresk-romersk (87 kg-klassen). Bryter i Ski tirsdag og torsdag 18:40–21:30. Styrke mandag, fredag og lørdag. Mål: bedre teknikk, bryteform, brytestyrke og muskelmasse.
+
+I dag:
+- Sted: [HJEMME / GYM]
+- Utstyr: [f.eks. puslematter 2×2 m, strikk, manualer, sandsekk, bryterdukke ja/nei]
+- Tid: [60] min
+- Form i dag (1–10): [ ]
+- Det jeg slet med på siste bryteøkt: [ ]
+
+Bygg økten slik:
+1. Oppvarming 10 min: nakke, hofter, skuldre, rulling, broer.
+2. Teknikk 20 min, kun gresk-romersk (ingen grep under beltet). Velg 3 teknikker blant stans/fotarbeid, grepskamp, armdrag, underhook/overhook-innganger, body lock og løftposisjon – én av dem skal være det jeg slet med. Skyggebryting i runder på 2 min med 30 s pause. Kast bare hvis jeg har dukke og ordentlige matter.
+3. Kampintervaller 12–15 min: ca. 37 s arbeid / 14 s pause (som i GR-kamper), 2–3 runder à 6 min med 2 min pause. Bryterspesifikke øvelser uten partner, f.eks. skyggeangrep, sandsekkløft, bjørnegang, medisinballkast.
+4. Styrke 10–15 min: nakke, grep, bjørneklem-bæring, anti-rotasjon. Ingen tung beintrening.
+5. Nedtrapping 5 min.
+
+Regler: I morgen er det bryting, så hold intervallene på maks 7/10. Ingen øvelser som krever partner.
+
+Format: én tabell med tid, øvelse, sett × reps/tid, pause og ett kort coaching-tips. Ingen forklaringstekst.`};
+// test months: every 3rd month from Dec 2026 to Jun 2029
+GR.periods=(()=>{const o=[];for(let y=2026,m=11;y<2029||(y===2029&&m<=5);m+=3){if(m>11){m-=12;y++}if(y>2029||(y===2029&&m>5))break;o.push(y+'-'+String(m+1).padStart(2,'0'))}return o})();
+function applyGrPlan(s){const R=id=>s.rec.find(r=>r.id===id),set=(id,o)=>{const r=R(id);if(r)Object.assign(r,o)};
+ [1,3].forEach(wd=>set('tr-bryt-'+wd,{t:'Bryting, Ski',s:1120,e:1290,on:true}));
+ const len=(id,m)=>{const r=R(id);return r?{s:r.s,e:r.s+m}:{}};
+ set('tr-styrke-0',{t:'Styrke A: tung helkropp',n:GR.A,on:true,...len('tr-styrke-0',60)});
+ set('tr-styrke-2',{on:false});
+ set('tr-int-2',{t:'Solo-økt: teknikk + intervaller',n:GR.solo,on:true,s:1020,e:1080});
+ set('tr-styrke-4',{t:'Styrke B: overkropp + grep',n:GR.B,on:true,...len('tr-styrke-4',60)});
+ set('tr-styrke-5',{t:'Styrke C: underkropp + eksplosiv',n:GR.C,on:true,...len('tr-styrke-5',60)});
+ set('tr-styrke-6',{on:false});
+ GR.goals.forEach(t=>{if(!s.goals.some(g=>g.t===t))s.goals.push({id:uid(),t,done:false})});
+ s.tests=s.tests||{};if(s.tests['Benk 1RM (kg)|2026-12']==null)s.tests['Benk 1RM (kg)|2026-12']='120'}
+
 /* ---------- the one data store ---------- */
 const Store={
  lift(){try{return JSON.parse(localStorage.getItem('dumbass_state'))||null}catch(e){return null}},
@@ -434,7 +482,7 @@ function fix(s){
  s.blocks=Array.isArray(s.blocks)?s.blocks:[];s.todos=Array.isArray(s.todos)?s.todos:[];s.tpl=Array.isArray(s.tpl)?s.tpl:[];
  s.rec=Array.isArray(s.rec)?s.rec:trainRecs();s.skip=s.skip&&typeof s.skip==='object'?s.skip:{};
  s.subj=Array.isArray(s.subj)&&s.subj.length?s.subj:SUBJ.map(([n,c])=>({id:uid(),n,c}));
- s.tasks=Array.isArray(s.tasks)?s.tasks:[];s.prac=Array.isArray(s.prac)?s.prac:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.mig=s.mig||{};
+ s.tests=s.tests&&typeof s.tests==='object'?s.tests:{};s.tasks=Array.isArray(s.tasks)?s.tasks:[];s.prac=Array.isArray(s.prac)?s.prac:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.mig=s.mig||{};
  s.cfg={...DEF,...(s.cfg||{})};s.cfg.colors=(s.cfg.colors&&s.cfg.colors.length?s.cfg.colors:DEF.colors).slice();s.cfg.cat={...DEF.cat,...(s.cfg.cat||{})};
  trainRecs().forEach(r=>{if(!s.rec.some(x=>x.id===r.id))s.rec.push(r)});
  s.v=2;return s}
@@ -454,6 +502,7 @@ if(!st||typeof st!=='object'){st=fresh();
 st=fix(st);
 if(!st.mig.skole){migrateSkole(st,Store.read('skole-v1'));st.mig.skole=1}
 if(!st.goals.length&&!st.mig.goals){st.goals=[{id:uid(),t:'Recomp: sterkere og lettere',done:false}];st.mig.goals=1}
+if(!st.mig.gr3){applyGrPlan(st);st.mig.gr3=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -663,7 +712,7 @@ $('todo').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;con
 const BRYTEUKE='bryteuke';
 function renderTpl(){const o=`<option value="${BRYTEUKE}">Bryteuke (hele treningsuka)</option>`+st.tpl.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('ts').innerHTML=o;
  $('td').innerHTML=$('sd').innerHTML=dayOpts();$('td').value=$('sd').value=key(days()[sel]);syncTpl();
- const bu=`<li><span class="strip"><i style="width:40%;background:${st.cfg.cat.bryt}"></i><i style="width:60%;background:${st.cfg.cat.styrke}"></i></span><span class="tt">Bryteuke <span class="tag">bryting tir+tor, styrke resten · hele uka</span></span></li>`;
+ const bu=`<li><span class="strip"><i style="width:40%;background:${st.cfg.cat.bryt}"></i><i style="width:60%;background:${st.cfg.cat.styrke}"></i></span><span class="tt">Bryteuke <span class="tag">styrke man/fre/lør · bryting tir+tor · solo ons</span></span></li>`;
  $('tl').innerHTML=bu+st.tpl.map(t=>{const tot=t.items.reduce((a,b)=>a+b.e-b.s,0)||1;return `<li data-id="${t.id}"><span class="strip">${t.items.map(b=>`<i style="width:${(b.e-b.s)/tot*100}%;background:${colOf(b)}"></i>`).join('')}</span><span class="tt">${esc(t.name)} <span class="tag">${t.items.length} blokker</span></span><button class="x" aria-label="Slett mal">×</button></li>`}).join('')}
 function syncTpl(){const w=$('ts').value===BRYTEUKE;$('tdw').style.display=$('trw').style.display=w?'none':''}
 $('ts').onchange=syncTpl;
@@ -671,7 +720,8 @@ $('tplb').onclick=()=>{renderTpl();$('tov').classList.add('on')};
 $('tx').onclick=()=>$('tov').classList.remove('on');
 $('tov').onclick=e=>{if(e.target.id==='tov')$('tov').classList.remove('on')};
 function applyBryteuke(){let n=0;
- days().forEach((d,wd)=>{const k=key(d),ids=wd===1||wd===3?['tr-bryt-'+wd]:TRAIN_DAYS.includes(wd)?['tr-styrke-'+wd]:[];
+ const PLAN={0:'tr-styrke-0',1:'tr-bryt-1',2:'tr-int-2',3:'tr-bryt-3',4:'tr-styrke-4',5:'tr-styrke-5'};
+ days().forEach((d,wd)=>{const k=key(d),ids=PLAN[wd]?[PLAN[wd]]:[];
   ids.forEach(id=>{const r=st.rec.find(x=>x.id===id);if(!r)return;const kk=r.id+'|'+k;
    if(st.blocks.some(b=>b.d===k&&b.from===r.id))return; // already moved/added this week
    if(r.on!==false&&st.skip[kk]){delete st.skip[kk];n++}
@@ -786,15 +836,24 @@ function renderOverview(){const now=new Date(),tk=key(now),w0=mon(now),keys=[0,1
   ${prog(brytDone,bryt.length,st.cfg.cat.bryt,'Brytetreninger')}
   ${ints.length?prog(intDone,ints.length,st.cfg.cat.int,'Intervaller'):''}</div>
  <div class="card"><h2>Øving<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><div id="oprac">${pr.length?st.subj.map(s=>{const it=pr.filter(p=>p.sub===s.id).slice(0,3);return it.length?`<div class="subh"><span class="dot s" style="--c:${s.c}"></span>${esc(s.n)}</div><ul>${it.map(p=>`<li class="trow" data-p="${p.id}"><input type="checkbox" class="ck" aria-label="Kan det"><span class="tt">${esc(p.t)}${p.planned?`<small>Planlagt ${dt(p.planned).getDate()}. ${MN[dt(p.planned).getMonth()]}</small>`:''}</span><button class="sm" data-pplan>Planlegg</button></li>`).join('')}</ul>`:''}).join(''):'<p class="empty">Ingenting å øve på. Legg til under Skole.</p>'}</div></div>
+
+ <div class="card wide" id="ogr"><h2>Bryteplan 2026–2029<span class="sp"></span><button class="sm" data-grcopy>Kopier solo-prompt</button></h2>
+  ${(()=>{const ph=GR.phases.find(p=>tk<=p.to);return `<p class="grph"><b>Nå: ${ph.p}.</b> ${ph.f}. Mattetid ${ph.m} økter i uka. Konkurranser: ${ph.k}.</p>`})()}
+  <ul class="grl"><li>Legg deg 22:30. Du trenger 8–10 timer søvn.</li><li>Maks ca. 255 mg koffein om dagen, ingenting etter 15:00.</li><li>Én lett uke hver 4. uke.</li><li>Konkurrer på naturlig vekt (87 kg). Ingen raske vektkutt.</li></ul>
+  <details class="grt"><summary>Tester hver 3. måned · neste ${(()=>{const n=GR.periods.find(p=>p>=tk.slice(0,7))||GR.periods[GR.periods.length-1];const [y,m]=n.split('-');return MN[+m-1]+' '+y})()}</summary>
+  <div class="gts"><table class="gt"><tr><th>Test</th>${GR.periods.map(p=>{const [y,m]=p.split('-');return `<th>${MN[+m-1]} ${y.slice(2)}</th>`}).join('')}</tr>
+  ${GR.tests.map(t=>`<tr><td>${t}</td>${GR.periods.map(p=>`<td><input data-test="${esc(t)}|${p}" value="${esc(st.tests[t+'|'+p]||'')}" aria-label="${esc(t)} ${p}"></td>`).join('')}</tr>`).join('')}</table></div></details></div>
  <div class="card"><h2>Mål</h2><ul id="ogoals">${st.goals.map(g=>`<li class="trow${g.done?' done':''}" data-g="${g.id}"><input type="checkbox" class="ck" ${g.done?'checked':''} aria-label="Nådd"><span class="tt">${esc(g.t)}</span><button class="x" data-gdel aria-label="Slett">×</button></li>`).join('')}</ul>
   <form class="add" id="gf" style="margin-top:8px"><input id="gi" placeholder="Nytt mål…" autocomplete="off"><button class="pri">Legg til</button></form></div>`;
 }
 $('ovw').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){go(g.dataset.goto);return}
+ if(e.target.closest('[data-grcopy]')){navigator.clipboard.writeText(GR.prompt).then(()=>toast('Prompten er kopiert. Fyll ut klammene',false),()=>toast('Kunne ikke kopiere',false));return}
  const o=e.target.closest('[data-open]');if(o){openLift(o.dataset.open===''?null:+o.dataset.open);return}
  if(e.target.closest('#odue')){onTaskClick(e);return}
  if(e.target.closest('#oprac')){onPracClick(e);return}
  const gl=e.target.closest('[data-g]');if(gl){const gg=st.goals.find(x=>x.id===gl.dataset.g);if(e.target.type==='checkbox'){gg.done=e.target.checked;save();renderOverview()}else if(e.target.hasAttribute('data-gdel')){snap();st.goals=st.goals.filter(x=>x!==gg);save();renderOverview();toast('Mål slettet')}return}
  const dr=e.target.closest('.drow');if(dr){wk=mon(new Date());sel=+dr.dataset.day;go('uke')}});
+$('ovw').addEventListener('input',e=>{const t=e.target.dataset&&e.target.dataset.test;if(!t)return;const v=e.target.value.trim();if(v)st.tests[t]=v;else delete st.tests[t];save()});
 $('ovw').addEventListener('submit',e=>{if(e.target.id!=='gf')return;e.preventDefault();const v=$('gi').value.trim();if(!v)return;st.goals.push({id:uid(),t:v,done:false});save();renderOverview()});
 
 /* ---------- trening bar ---------- */
