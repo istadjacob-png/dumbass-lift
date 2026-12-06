@@ -4,8 +4,8 @@
    copy is served from cache. Cloud-sync traffic (Firestore/Auth APIs) is
    never touched — Firestore has its own offline queue. */
 
-const CACHE = 'dumbass-lift-v1';
-const PRECACHE = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'favicon-32.png'];
+const CACHE = 'dumbass-v2';
+const PRECACHE = ['./', 'index.html', 'lift.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'favicon-32.png'];
 // Third-party files the app needs to boot: Firebase SDK + fonts.
 const CACHEABLE_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -33,13 +33,15 @@ self.addEventListener('fetch', e => {
       if (res && (res.ok || res.type === 'opaque')) {
         const copy = res.clone();
         // Cache the page under one key so "?v=..." reloads still work offline.
-        const key = sameOrigin && req.mode === 'navigate' ? 'index.html' : req;
+        // (index.html = the planner, lift.html = the training app — keep them apart)
+        const page = url.pathname.split('/').pop() || 'index.html';
+        const key = sameOrigin && req.mode === 'navigate' ? page : req;
         caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {});
       }
       return res;
     }).catch(() =>
       caches.match(req, { ignoreSearch: sameOrigin }).then(hit =>
-        hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())
+        hit || (req.mode === 'navigate' ? caches.match(url.pathname.split('/').pop() || 'index.html').then(h => h || caches.match('index.html')) : Response.error())
       )
     )
   );
