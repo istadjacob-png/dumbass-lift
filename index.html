@@ -377,7 +377,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-06.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-06.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -688,7 +688,8 @@ $('ssave').onclick=()=>{const d=$('sd').value,n=$('sn').value.trim();if(!n){$('s
  const items=inst(d).map(({t,s,e,c,k})=>({t:t||'',s,e,c:c||0,...(k?{k}:{})}));if(!items.length){toast('Den dagen er tom',false);return}
  snap();const ex=st.tpl.find(t=>t.name.toLowerCase()===n.toLowerCase());if(ex)ex.items=items;else st.tpl.push({id:uid(),name:n,items});save();$('sn').value='';renderTpl();toast(ex?`«${n}» oppdatert`:`«${n}» lagret som mal`)};
 $('exp').onclick=async()=>{const txt=JSON.stringify(Store.exportAll());try{await navigator.clipboard.writeText(txt);toast('Data kopiert. Lim dem inn et trygt sted',false)}catch(e){$('imp').value=txt;$('imp').select();toast('Marker og kopier teksten i feltet',false)}};
-$('impb').onclick=()=>{let d;try{d=JSON.parse($('imp').value)}catch(e){toast('Kunne ikke lese sikkerhetskopien',false);return}
+$('impb').onclick=()=>{const raw=$('imp').value.trim(),hi=raw.indexOf('#import=');if(hi>=0){$('imp').value='';history.replaceState(null,'',raw.slice(hi));hashImport();$('tov').classList.remove('on');go(view);return}
+ let d;try{d=JSON.parse($('imp').value)}catch(e){toast('Kunne ikke lese sikkerhetskopien',false);return}
  snap();let msg='Importert';
  if(d&&d.app==='dumbass'&&d.plan){st=fix(d.plan);
   if(d.lift&&typeof d.lift==='object'){const old=localStorage.getItem('dumbass_state');try{if(old)localStorage.setItem('dumbass_state_before_import',old);localStorage.setItem('dumbass_state',JSON.stringify(d.lift));msg='Importert, også treningsloggen';const f=$('liftf');if(f){f.dataset.ready='';f.src='lift.html?fresh='+Date.now()}}catch(e){msg='Plan importert, men treningsloggen fikk ikke plass'}}}
