@@ -1787,7 +1787,7 @@ html,body{background:var(--gFFFFFF);font-family:'Inter',sans-serif;font-weight:4
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_BUILD='2026-12-06.1';  // bump on every deploy — drives auto-update
+const APP_BUILD='2026-12-06.2';  // bump on every deploy — drives auto-update
 const LIBRARY=[
   {id:'flat-bench',name:'Flat Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'middle',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle flat, feet planted, shoulder blades tucked and down.',cues:['Bar touches mid-chest at nipple line','Drive feet through floor for leg drive','Elbows at ~45° to torso','2 seconds down · pause · explode up']}},
   {id:'inc-bench',name:'Incline Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'upper',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle 30–45° (not higher — shifts to front delts).',cues:['Feet planted, shoulder blades tucked','Bar touches upper chest (below collarbone)','Drive bar in slight arc back over shoulders','Focus contraction on upper chest']}},
@@ -2414,6 +2414,20 @@ function libEquip(ex){
   return hit?hit.equipment:null;
 }
 // Bands have no kg number either, so weight is optional for them too.
+// Exercises you just tick off — carries, throws, jumps, neck, grip holds. Strength lifts keep LOG.
+const QUICK_IDS=new Set(['gr-farmer','gr-neck','gr-box-jump','gr-mb-rot','gr-sandbag-carry','x-towel-hang','pallof-press','x-band-pallof-press','plank','dead-hang','x-suitcase-carry','x-trap-bar-carry','hollow-body']);
+function isQuickEx(ex){return !!(ex&&ex.libId&&QUICK_IDS.has(ex.libId));}
+// Mark an exercise done without numbers (tap again to undo). Logged rows are never touched.
+function quickDone(i){
+  const ex=state.today&&state.today.exercises&&state.today.exercises[i];if(!ex||ex.skipped)return;
+  ensureSets(ex);
+  if(ex.done&&ex.quickDone){ex.sets.forEach(r=>{if(!r.kg&&!r.reps)r.done=false;});ex.quickDone=false;}
+  else{ex.sets.forEach(r=>{r.done=true;});ex.quickDone=true;buzz();}
+  deriveFromSets(ex);
+  if(ex.completedSets>0)upsertLiveExercise(ex);else removeLiveExercise(ex);
+  save();refreshSetLog(i);
+  const panel=document.getElementById('inline-'+i);if(panel&&ex.done)panel.classList.remove('show');
+}
 function isCustomLift(ex){return !!(ex&&ex.libId&&(state.customExercises||[]).some(c=>c.id===ex.libId));}
 function isBodyweightEx(ex){const e=libEquip(ex);return e==='BODYWEIGHT'||e==='BAND';}
 // A top set counts as "complete" when reps are in. Weight is required for loaded
@@ -4433,13 +4447,15 @@ function renderToday(){
       : lastHtml;
     // Explicit LOG button — don't make people guess that tapping the exercise
     // name opens the weight/reps panel.
-    const logBtn=ex.skipped?'':`<button class="ex-log-btn${ex.done?' done':''}" onclick="event.stopPropagation();toggleInlineLog(${i})">${ex.done?'✓ DONE':'LOG'}</button>`;
+    const _q=isQuickEx(ex);
+    const logBtn=ex.skipped?'':`<button class="ex-log-btn${ex.done?' done':''}" onclick="event.stopPropagation();${_q?`quickDone(${i})`:`toggleInlineLog(${i})`}">${ex.done?'✓ DONE':(_q?'DONE':'LOG')}</button>`;
     const rightSets=ex.skipped?"":`<div class="ex-sets">${logBtn}</div>`;
     const inlineHtml=ex.skipped?'':`<div class="inline-log" id="inline-${i}">
       <div class="sl-grid" id="setgrid-${i}">${setGridHtml(ex,i)}</div>
       <div class="il-actions">
         <button class="il-act" onclick="event.stopPropagation();addSetToday(${i})">+ Add set</button>
         <button class="il-act" onclick="event.stopPropagation();skipExerciseAt(${i})">— ${ex.completedSets>0?'Skip rest':'Skip'}</button>
+        ${ex.done?'':`<button class="il-act" onclick="event.stopPropagation();quickDone(${i})">✓ Done, no numbers</button>`}
       </div>
     </div>`;
     if(ex.ss)cls+=' ss';
@@ -4609,6 +4625,7 @@ function deriveFromSets(ex){
   const bw=isBodyweightEx(ex);
   let best=null;
   done.forEach(r=>{
+    if(!r.kg&&!r.reps)return;
     if(!best){best=r;return;}
     const kg=parseFloat(r.kg)||0,bkg=parseFloat(best.kg)||0,rp=parseInt(r.reps)||0,brp=parseInt(best.reps)||0;
     if(bw?(rp>brp||(rp===brp&&kg>bkg)):(kg>bkg||(kg===bkg&&rp>brp)))best=r;
@@ -4702,7 +4719,8 @@ function refreshSetLog(i){
   grid.innerHTML=setGridHtml(ex,i);
   card.classList.toggle('done',!!ex.done&&!ex.skipped);
   const lb=card.querySelector('.ex-log-btn');
-  if(lb){lb.textContent=ex.done?'✓ DONE':'LOG';lb.classList.toggle('done',!!ex.done);}
+  if(lb){const _q=isQuickEx(ex);lb.textContent=ex.done?'✓ DONE':(_q?'DONE':'LOG');lb.classList.toggle('done',!!ex.done);lb.setAttribute('onclick',`event.stopPropagation();${_q?`quickDone(${i})`:`toggleInlineLog(${i})`}`);}
+  const qd=document.querySelector(`#inline-${i} .il-act[onclick*="quickDone"]`);if(qd)qd.style.display=ex.done?'none':'';
   const skipBtn=document.querySelector(`#inline-${i} .il-act[onclick*="skipExerciseAt"]`);
   if(skipBtn)skipBtn.textContent=ex.completedSets>0?'— Skip rest':'— Skip';
   const currentIdx=exs.findIndex(e=>!e.done);
