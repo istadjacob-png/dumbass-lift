@@ -377,7 +377,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-06.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-06.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -842,6 +842,17 @@ function renderAll(){if(view==='uke')renderWeek();else if(view==='oversikt')rend
 function scrollNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();$('wrap').scrollTop=Math.max(0,((m>=S0&&m<S1?m:420)-S0)*PX-120)}
 // treningsappen lagrer i samme lager → oppdater når den logger noe
 addEventListener('storage',e=>{if(e.key==='dumbass_state'&&!drag)renderAll();if(e.key===LS&&e.newValue){try{st=fix(JSON.parse(e.newValue));apply();renderAll()}catch(_){}}});
+/* one-time import via link: #import=<base64 JSON {lessons:[{sub,wd,s,e,n}]}> — replaces the timetable */
+function hashImport(){const h=location.hash;if(!h.startsWith('#import='))return;
+ try{let b=decodeURIComponent(h.slice(8)).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  const d=JSON.parse(decodeURIComponent(escape(atob(b))));
+  if(Array.isArray(d.lessons)&&d.lessons.length){snap();st.rec=st.rec.filter(r=>!(r.k&&r.k.startsWith('fag:')));
+   d.lessons.forEach(l=>{let s=st.subj.find(x=>norm(x.n)===norm(l.sub))||subjFor(l.sub,st.subj);if(!s){s={id:uid(),n:String(l.sub),c:'#6b7280'};st.subj.push(s)}
+    st.rec.push({id:uid(),k:'fag:'+s.id,wd:+l.wd,s:+l.s,e:+l.e,n:String(l.n||''),t:'',on:true})});
+   save();view='skole';setTimeout(()=>toast(`Timeplanen er lagt inn (${d.lessons.length} økter)`),400)}
+ }catch(e){setTimeout(()=>toast('Kunne ikke lese importlenken',false),400)}
+ history.replaceState(null,'','#'+view)}
+hashImport();
 apply();go(view);
 setInterval(()=>{if(!drag&&!document.querySelector('.ov.on'))renderAll()},60000);
 // load the training app in the background so the plan knows the program
