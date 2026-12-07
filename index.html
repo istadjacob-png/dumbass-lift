@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DUMBASS">
+<meta name="apple-mobile-web-app-title" content="Oversikt">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>DUMBASS</title>
+<title>Oversikt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Manrope:wght@400;600;700&family=Inter:wght@400;600;700&family=Nunito:wght@400;700;800&family=Space+Grotesk:wght@400;600;700&family=DM+Serif+Display&family=Fraunces:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +193,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 </head>
 <body>
 <div class="top" id="top">
-  <h1 id="ttl">DUMBASS</h1>
+  <h1 id="ttl">Oversikt</h1>
   <nav class="apptabs" id="apptabs" aria-label="Faner">
     <button data-v="oversikt">Oversikt</button>
     <button data-v="uke">Uke</button>
@@ -378,11 +378,11 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-06.4';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-07.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
-const DEF={title:'DUMBASS',theme:'auto',bg:'#ffffff',ink:'#15171c',acc:'#3b6cff',font:'Manrope',hfont:'Archivo',style:'tint',radius:8,fill:20,bw:4,fs:13,showTime:true,start:6,end:24,hh:48,
+const DEF={title:'Oversikt',theme:'auto',bg:'#ffffff',ink:'#15171c',acc:'#3b6cff',font:'Manrope',hfont:'Archivo',style:'tint',radius:8,fill:20,bw:4,fs:13,showTime:true,start:6,end:24,hh:48,
  colors:['#3b6cff','#1fa26b','#ff7a1a','#e5484d','#8b5cf6','#f5b800','#0ea5b7','#6b7280'],
  cat:{bryt:'#e5484d',styrke:'#3b6cff',int:'#f5b800'}};
 const CATS={bryt:'Bryting',styrke:'Styrke',int:'Intervaller'};
@@ -483,7 +483,7 @@ function fix(s){
  s.rec=Array.isArray(s.rec)?s.rec:trainRecs();s.skip=s.skip&&typeof s.skip==='object'?s.skip:{};
  s.subj=Array.isArray(s.subj)&&s.subj.length?s.subj:SUBJ.map(([n,c])=>({id:uid(),n,c}));
  s.tests=s.tests&&typeof s.tests==='object'?s.tests:{};s.tasks=Array.isArray(s.tasks)?s.tasks:[];s.prac=Array.isArray(s.prac)?s.prac:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.mig=s.mig||{};
- s.cfg={...DEF,...(s.cfg||{})};s.cfg.colors=(s.cfg.colors&&s.cfg.colors.length?s.cfg.colors:DEF.colors).slice();s.cfg.cat={...DEF.cat,...(s.cfg.cat||{})};
+ s.cfg={...DEF,...(s.cfg||{})};if(!s.cfg.title||s.cfg.title==='DUMBASS'||s.cfg.title==='Timeblock')s.cfg.title='Oversikt';s.cfg.colors=(s.cfg.colors&&s.cfg.colors.length?s.cfg.colors:DEF.colors).slice();s.cfg.cat={...DEF.cat,...(s.cfg.cat||{})};
  trainRecs().forEach(r=>{if(!s.rec.some(x=>x.id===r.id))s.rec.push(r)});
  s.v=2;return s}
 /* match a subject from another app by name ("Matte 2P" → "Matematikk 2P", "Breddeidrett 2+3IDA" → "Breddeidrett 2") */
@@ -497,7 +497,7 @@ function migrateSkole(s,src){if(!src||!Array.isArray(src.classes))return 0;let n
 let st=Store.read(LS);
 if(!st||typeof st!=='object'){st=fresh();
  const tb=Store.read('tb.v1');   // gamle Timeblock (samme adresse)
- if(tb&&Array.isArray(tb.blocks)){st.blocks=tb.blocks;st.todos=tb.todos||[];if(Array.isArray(tb.tpl))st.tpl=tb.tpl;st.cfg={...(tb.cfg||{})};if(!st.cfg.title||st.cfg.title==='Timeblock')st.cfg.title='DUMBASS'}
+ if(tb&&Array.isArray(tb.blocks)){st.blocks=tb.blocks;st.todos=tb.todos||[];if(Array.isArray(tb.tpl))st.tpl=tb.tpl;st.cfg={...(tb.cfg||{})};if(!st.cfg.title||st.cfg.title==='Timeblock')st.cfg.title='Oversikt'}
  st.mig.tb=1}
 st=fix(st);
 if(!st.mig.skole){migrateSkole(st,Store.read('skole-v1'));st.mig.skole=1}
@@ -585,7 +585,7 @@ function apply(){const c=st.cfg,R=document.documentElement;
  if(c.theme==='custom'){R.style.setProperty('--bg',c.bg);R.style.setProperty('--ink',c.ink);R.style.colorScheme=fg(c.bg)==='#ffffff'?'dark':'light'}else{R.style.removeProperty('--bg');R.style.removeProperty('--ink');R.style.colorScheme=''}
  if(c.theme==='light'||c.theme==='dark'){R.dataset.theme=c.theme;R.dataset.mine='1'}else if(R.dataset.mine){delete R.dataset.theme;delete R.dataset.mine}
  document.body.dataset.style=c.style;if(c.showTime)delete document.body.dataset.notime;else document.body.dataset.notime='';
- $('ttl').textContent=c.title||'DUMBASS';document.title=c.title||'DUMBASS';measure()}
+ $('ttl').textContent=c.title||'Oversikt';document.title=c.title||'Oversikt';measure()}
 
 const tasksOn=k=>st.tasks.filter(t=>t.d===k&&t.st!==2);
 function dueClass(t){if(t.st===2||!t.d)return '';const n=dayDiff(key(new Date()),t.d);return n<0?'late':n<=3?'soon':''}

@@ -1,7 +1,7 @@
 {
-  "name": "DUMBASS LIFT",
-  "short_name": "DUMBASS",
-  "description": "Dumbass easy lift tracker. Log every set, see every rep.",
+  "name": "Oversikt",
+  "short_name": "Oversikt",
+  "description": "Uke, trening og skole på ett sted.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
