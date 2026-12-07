@@ -119,6 +119,15 @@ label,.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.acts .sp{flex:1}
 .chk{flex-direction:row;align-items:center;font-weight:400;gap:8px}
 .chk input{width:20px;min-height:20px;flex:none}
+.dsub{margin:-8px 0 0;color:var(--mut);font-size:14px}
+.dprog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.dprog i{display:block;height:100%;background:var(--c,var(--acc))}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps h3{margin:12px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.steps label.st{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:15px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.steps label.st input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--c,var(--acc))}
+.steps label.st.done>span{color:var(--mut);text-decoration:line-through}
+.steps small{display:block;color:var(--mut);font-size:13px}
+.steps a{color:var(--acc);font-weight:600}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg label{flex-direction:row;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .seg input{width:auto;min-height:0}
 .tpl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -279,6 +288,9 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
   </div>
 </div></section>
 
+<!-- block detail -->
+<div class="ov" id="dov"><div class="md" id="dmd"></div></div>
+
 <!-- block editor -->
 <div class="ov" id="bov"><form class="md" id="bf">
   <h2 id="bh">Ny blokk</h2>
@@ -291,7 +303,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
   </div>
   <div class="fld" role="group" aria-labelledby="bcl" id="bcw"><span id="bcl">Farge</span><div class="sw" id="bc"></div></div>
   <div class="row" id="blw"><label>Økt fra treningsappen<select id="bl"></select></label><button type="button" id="bgo" style="flex:0 0 auto;align-self:end" class="pri">Åpne økt</button></div>
-  <label>Notat<textarea id="bn" rows="2"></textarea></label>
+  <label>Sjekkliste <span class="note" style="font-weight:400">Én linje = ett punkt. Linje som slutter med kolon blir overskrift.</span><textarea id="bn" rows="5"></textarea></label>
   <label class="chk" id="brw"><input type="checkbox" id="brep"> Gjenta hver uke</label>
   <div class="fld" id="bscope"><span id="bscl">Fast blokk</span><div class="seg"><label><input type="radio" name="scope" value="one" checked> Bare denne gangen</label><label><input type="radio" name="scope" value="all"> Alle uker</label></div></div>
   <div class="acts"><button type="button" id="bdel" class="ghost">Slett</button><button type="button" id="bdup" class="ghost">Dupliser</button><span class="sp"></span><button type="button" id="bx">Avbryt</button><button class="pri">Lagre</button></div>
@@ -378,7 +390,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-07.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-07.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -467,6 +479,149 @@ function applyGrPlan(s){const R=id=>s.rec.find(r=>r.id===id),set=(id,o)=>{const 
  GR.goals.forEach(t=>{if(!s.goals.some(g=>g.t===t))s.goals.push({id:uid(),t,done:false})});
  s.tests=s.tests||{};if(s.tests['Benk 1RM (kg)|2026-12']==null)s.tests['Benk 1RM (kg)|2026-12']='120'}
 
+/* ---------- ukeplan 7.–15. des 2026: mål = karakterer, livsmestring, meditasjon, bryting ---------- */
+const PLAN={
+ morgen:`Re opp sengen
+Glass vann
+Ansikt: rens → fuktighetskrem → solkrem [produkter kommer]
+Tannpuss 2 min
+Deodorant
+Hår [produkt kommer]
+Rene klær (lagt fram i går kveld)
+Speilsjekk: hår, hud, klær uten flekker`,
+ medit:`Timer på 10 min, mobilen på flymodus
+Sitt rett, lukk øynene
+Pust rolig inn gjennom nesen, tell pust fra 1 til 10
+Når tankene vandrer: legg merke til det, start på 1 igjen
+Etterpå: bestem én ting du skal få til i dag`,
+ kveld:`Rydd rommet · 10 min:
+Klær i skittentøyet eller tilbake i skapet
+Pult og gulv tomt
+Søppel, flasker og tallerkener ut
+Gjør klar til i morgen:
+Pakk skolesekken (sjekk timeplanen) og treningsbagen
+Legg fram klær til i morgen
+Stell:
+Dusj hvis du har trent
+Ansikt: rens → fuktighetskrem [produkter kommer]
+Tannpuss 2 min + tanntråd
+Skjermen bort 22:45, lyset av 23:00`,
+ lekser:`Regler:
+Mobilen i et annet rom
+25 min jobb, 5 min pause
+Forfalte oppgaver først, så nærmeste frist`,
+ rydd:`Alt skittentøy til vask
+Skift sengetøy (annenhver uke)
+Tørk støv på pult og hyller
+Støvsug gulvet
+Tøm søppelet
+Pulten helt tom
+Luft rommet 10 min`,
+ planlegg:`Sjekk Teams: Oppgaver → Kommende og Forfalt
+Les nye innlegg i fagkanalene (prøver og vurderinger)
+Legg nye frister inn i Skole-fanen
+Se over neste uke: flytt blokker som kolliderer
+Se på målene dine: hva er viktigst neste uke?`,
+ bryt:`Før:
+Spis et ordentlig måltid 2–3 timer før (ris/pasta + kylling)
+Pakk: brytesko, treningstøy, vannflaske 1 l, håndkle, matboks til etterpå
+Dra mot Ski i god tid før 18:40
+Under:
+Ha ett mål for økta (det du skrev sist)
+Etter:
+Spis matboksen innen 1 time (protein + karbo)
+Skriv 2 linjer: hva gikk bra, hva må jeg øve på neste gang`,
+ m1:`Forberedelse:
+Mobilen i et annet rom, skrivebok og kalkulator klar
+Lag en «feilliste» bakerst i skriveboka
+Se video · 10 min:
+Stigningstall og konstantledd https://www.youtube.com/watch?v=5dwXg9rfHQo
+Lær · 15 min:
+Skriv opp: y = ax + b. a = stigningstall = Δy / Δx. b = konstantledd = der grafen krysser y-aksen
+Finn a og b fra 3 grafer i boka
+Finn a og b fra to punkter, f.eks. (1, 3) og (4, 9)
+Øv · 25 min:
+Tekstoppgaver: hva betyr a og b i virkeligheten? (pris per km + fastpris)
+Lag verditabell og tegn grafen for hånd
+Rett selv, skriv alle feil i feillista
+Avslutt · 5 min:
+Lukk boka og skriv fra hukommelsen alt du kan om a og b`,
+ m2:`Se video · 10 min:
+Andregradsfunksjoner for hånd https://www.youtube.com/watch?v=ULcsM2Kdx1Q
+Lær · 15 min:
+f(x) = ax² + bx + c. a > 0 gir bunnpunkt (smil), a < 0 gir toppunkt (sur munn)
+Lag verditabell for x = −3 til 3 og tegn grafen for hånd
+Les av: nullpunkter, topp-/bunnpunkt, skjæring med y-aksen
+Definisjonsmengde = x-verdiene, verdimengde = y-verdiene
+Øv · 25 min:
+6 oppgaver i boka om andregradsfunksjoner
+3 oppgaver fra feillista
+Avslutt · 5 min:
+Forklar høyt, som til en kompis, hva toppunkt og nullpunkt er`,
+ m3:`Se video · 10 min:
+Likninger – grafisk løsning https://www.youtube.com/watch?v=OQt6dqVfrQk
+Lær · 15 min:
+Grafisk løsning = tegn begge sider som grafer. x-verdien i skjæringspunktet er svaret
+GeoGebra: skriv f(x)=… og g(x)=…, bruk «Skjæring mellom to objekt» og «Nullpunkt»
+Avgrens definisjonsmengden: Funksjon(f, 0, 10)
+Øv · 25 min:
+6 oppgaver: løs likninger grafisk, både for hånd og i GeoGebra
+Skriv svarsetning på hver oppgave (gir poeng)
+Gå gjennom hele feillista`,
+ m4:`Prøveprøve · 45 min, som på ekte:
+Finn en kapitteltest i boka eller en gammel prøve i Yusufs filer i Teams
+Del 1 uten hjelpemidler: tegn og les av grafer for hånd
+Del 2 med GeoGebra og kalkulator
+Etterpå · 15 min:
+Rett, og skriv nye feil i feillista
+Gå gjennom HELE feillista én gang til
+Gjør klar:
+Lad PC-en og sjekk at GeoGebra virker
+Pakk kalkulator, blyant, viskelær og linjal
+Legg deg i tide – søvn gir mer enn ekstra øving`,
+ mrep:`Bare hvis prøven er onsdag 16. Slett blokka hvis den var mandag.
+Gå gjennom feillista
+4 blandede oppgaver: lineær, andregrads, grafisk likning, tekstoppgave
+Tegn en andregradsfunksjon for hånd uten å se i boka`,
+ h1:`Gå gjennom forberedelsesarket i kanalen «Uke 45-49» (frist i dag)
+5 stikkord per tema på ett ark:
+Europeisk middelalder
+Vikingtiden
+Norsk middelalder
+Svartedauden
+Finn 2 årsaker og 2 konsekvenser til hvert tema`,
+ h2:`Sjekk Teams: hvilken gruppe og når fagsamtalen din er
+Si hvert tema høyt i 2 min uten ark (ta tiden)
+Øv på å bygge videre på andre: «Jeg er enig, og i tillegg …»
+Koble temaene: hvordan endret svartedauden Norge?`};
+function seedPlan(s){const w0=key(mon(new Date())),tk=key(new Date());
+ const R=(id,wd,t,a,b,c,n,x)=>{if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t,s:a,e:b,c,n,on:true,from:w0,...(x||{})})};
+ [0,1,2,3,4,5,6].forEach(wd=>{const we=wd>=5;
+  R('pl-morgen-'+wd,wd,'Morgenstell',we?540:395,we?565:420,6,PLAN.morgen);
+  R('pl-medit-'+wd,wd,'Meditasjon',we?565:420,we?575:430,4,PLAN.medit);
+  R('pl-kveld-'+wd,wd,'Kveldsrutine',1350,1380,7,PLAN.kveld)});
+ [[0,1050,1095],[1,990,1035],[2,1110,1155],[3,990,1035],[6,1080,1125]].forEach(([wd,a,b])=>R('pl-lekser-'+wd,wd,'Lekser',a,b,1,PLAN.lekser,{auto:'lekser'}));
+ R('pl-rydd-6',6,'Rydd rommet skikkelig',720,765,2,PLAN.rydd);
+ R('pl-plan-6',6,'Planlegg neste uke',1140,1155,5,PLAN.planlegg);
+ [1,3].forEach(wd=>{const r=s.rec.find(r=>r.id==='tr-bryt-'+wd);if(r&&!r.n)r.n=PLAN.bryt});
+ // drop old template copies the new daily routines replace (today and later only)
+ const dup=['morgenrutine','kveldsrutine','meditasjon','morgenstell'];
+ s.blocks=s.blocks.filter(b=>!(b.d>=tk&&dup.includes(norm(b.t))));
+ const free=(k,len,pref)=>{const bs=inst(k);return pref.find(a=>!bs.some(b=>a<b.e&&a+len>b.s))??pref[0]};
+ const WD=[930,1035,1155,1200,1230],WE=[780,600,900,960,1080];
+ const add1=(d,t,len,n,k,c)=>{if(d<tk||s.blocks.some(b=>b.d===d&&b.t===t))return;const a=free(d,len,wdOf(dt(d))>=5?WE:WD);s.blocks.push({id:uid(),t,d,s:a,e:a+len,c:c||0,n,...(k?{k}:{})})};
+ const math=subjFor('Matte 2P',s.subj),hist=subjFor('Historie',s.subj),mk=math?'fag:'+math.id:null,hk=hist?'fag:'+hist.id:null;
+ add1('2026-12-09','Historie: forbered fagsamtale',45,PLAN.h1,hk,3);
+ add1('2026-12-10','Historie: øv muntlig',30,PLAN.h2,hk,3);
+ add1('2026-12-10','Matte 1/4: lineære funksjoner',60,PLAN.m1,mk,4);
+ add1('2026-12-11','Matte 2/4: andregradsfunksjoner',60,PLAN.m2,mk,4);
+ add1('2026-12-12','Matte 3/4: likninger grafisk + GeoGebra',60,PLAN.m3,mk,4);
+ add1('2026-12-13','Matte 4/4: prøveprøve',60,PLAN.m4,mk,4);
+ add1('2026-12-14','Matte: repetisjon (hvis prøven er onsdag)',30,PLAN.mrep,mk,4);
+ add1('2026-12-15','Matte: repetisjon (hvis prøven er onsdag)',30,PLAN.mrep,mk,4);
+ if(math&&!s.tasks.some(t=>t.src==='matte-prove-des26'))s.tasks.push({id:uid(),src:'matte-prove-des26',sub:math.id,t:'Matteprøve: funksjoner og grafisk løsning (mandag 14. eller onsdag 16.?)',d:'2026-12-14',st:0,type:'prove'});
+ if(!s.todos.some(t=>t.src==='spor-yusuf'))s.todos.push({id:uid(),src:'spor-yusuf',w:w0,t:'Spør Yusuf: dato for matteprøven',c:4,done:false})}
+
 /* ---------- the one data store ---------- */
 const Store={
  lift(){try{return JSON.parse(localStorage.getItem('dumbass_state'))||null}catch(e){return null}},
@@ -482,7 +637,7 @@ function fix(s){
  s.blocks=Array.isArray(s.blocks)?s.blocks:[];s.todos=Array.isArray(s.todos)?s.todos:[];s.tpl=Array.isArray(s.tpl)?s.tpl:[];
  s.rec=Array.isArray(s.rec)?s.rec:trainRecs();s.skip=s.skip&&typeof s.skip==='object'?s.skip:{};
  s.subj=Array.isArray(s.subj)&&s.subj.length?s.subj:SUBJ.map(([n,c])=>({id:uid(),n,c}));
- s.tests=s.tests&&typeof s.tests==='object'?s.tests:{};s.tasks=Array.isArray(s.tasks)?s.tasks:[];s.prac=Array.isArray(s.prac)?s.prac:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.mig=s.mig||{};
+ s.tests=s.tests&&typeof s.tests==='object'?s.tests:{};s.tasks=Array.isArray(s.tasks)?s.tasks:[];s.prac=Array.isArray(s.prac)?s.prac:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.mig=s.mig||{};s.chk=s.chk&&typeof s.chk==='object'?s.chk:{};
  s.cfg={...DEF,...(s.cfg||{})};if(!s.cfg.title||s.cfg.title==='DUMBASS'||s.cfg.title==='Timeblock')s.cfg.title='Oversikt';s.cfg.colors=(s.cfg.colors&&s.cfg.colors.length?s.cfg.colors:DEF.colors).slice();s.cfg.cat={...DEF.cat,...(s.cfg.cat||{})};
  trainRecs().forEach(r=>{if(!s.rec.some(x=>x.id===r.id))s.rec.push(r)});
  s.v=2;return s}
@@ -503,6 +658,7 @@ st=fix(st);
 if(!st.mig.skole){migrateSkole(st,Store.read('skole-v1'));st.mig.skole=1}
 if(!st.goals.length&&!st.mig.goals){st.goals=[{id:uid(),t:'Recomp: sterkere og lettere',done:false}];st.mig.goals=1}
 if(!st.mig.gr3){applyGrPlan(st);st.mig.gr3=1;Store.save()}
+if(!st.mig.plan1){seedPlan(st);st.mig.plan1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -574,7 +730,7 @@ function lanes(bs){const out={};let cl=[],end=-1;
  bs.slice().sort((a,b)=>a.s-b.s).forEach(b=>{if(cl.length&&b.s>=end)flush();cl.push(b);end=Math.max(end,b.e)});if(cl.length)flush();return out}
 
 function blkHTML(b,L,lm){const h=Math.max((Math.min(b.e,S1)-Math.max(b.s,S0))*PX-2,14),w=100/L.n,c=colOf(b);
- const m=b.k==='styrke'?lm[b.id]:null,sub=m?liftSub(m):(b.k&&b.k.startsWith('fag:')&&b.n?b.n:'');
+ const m=b.k==='styrke'?lm[b.id]:null,pr=prog(b),sub=m?liftSub(m):pr?`✓ ${pr[0]}/${pr[1]}`:'';
  const go=m&&!m.miss&&!m.done?`<button type="button" class="go" data-go="${b.id}" aria-label="Åpne økt">▶</button>`:'';
  return `<div class="blk${h<34?' tiny':''}${m&&(m.done||m.miss)?' past':''}" data-id="${b.id}" style="--c:${c};--fg:${fg(c)};top:${(Math.max(b.s,S0)-S0)*PX+1}px;height:${h}px;left:calc(${w*L.l}% + 3px);right:auto;width:calc(${w}% - 6px)" title="${esc(titleOf(b))}"><b>${esc(titleOf(b))}</b><span>${fm(b.s)}–${fm(b.e)}</span>${sub?`<small>${esc(sub)}</small>`:''}${go}<i class="rz"></i></div>`}
 
@@ -671,6 +827,56 @@ $('bdel').onclick=()=>{snap();
  save();closeB();renderAll()};
 $('bdup').onclick=()=>{const o=findB(edit.id);if(!o)return;const len=o.e-o.s,s=Math.min(o.e,S1-len);snap();const{rec,wd,on,from,...rest}=o;const n={...rest,id:uid(),d:o.d,s,e:s+len};st.blocks.push(n);save();renderAll();openBlock({...n})};
 
+/* ---------- block detail: tap a block → exactly what to do ---------- */
+function stepsOf(b){const n=String(b.n||'').trim();if(!n)return[];let L=n.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(L.length===1&&L[0].includes(' · '))L=L[0].split(' · ').map(x=>x.trim());return L}
+const isHead=x=>/:$/.test(x)&&x.length<70;
+const ckey=(b,i)=>(b.rec||b.id)+'|'+b.d+'|'+i;
+function prog(b){if(b.k==='styrke'||b.auto==='lekser')return null;const L=stepsOf(b);let t=0,d=0;L.forEach((x,i)=>{if(isHead(x))return;t++;if(st.chk[ckey(b,i)])d++});return t?[d,t]:null}
+const linkify=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">åpne ↗</a>');
+const stepRow=(k,txt,on,sub)=>`<label class="st${on?' done':''}"><input type="checkbox" data-ck="${esc(k)}" ${on?'checked':''}><span>${txt}${sub?`<small>${sub}</small>`:''}</span></label>`;
+function lastTop(L,ex){for(let i=L.hist.length-1;i>=0;i--){const h=L.hist[i];if(!h||h.partial||!Array.isArray(h.exercises))continue;
+ const e=h.exercises.find(e=>e.libId===ex.libId||e.name===ex.name);if(e&&e.topSet&&(parseFloat(e.topSet.kg)||parseFloat(e.topSet.reps)))return e.topSet}return null}
+function nextTarget(ex,t){if(!t)return 'Første gang: start lett, 2 reps i reserve';const kg=parseFloat(t.kg)||0,r=parseFloat(t.reps)||0,hi=parseFloat(String(ex.targetReps).split('-').pop())||0;
+ const was=kg?`${String(kg).replace('.',',')} kg × ${r}`:`${r} reps`;
+ if(!kg)return `Sist: ${was} → prøv ${r+1}`;
+ return hi&&r>=hi?`Sist: ${was} → øk til ${String(kg+2.5).replace('.',',')} kg`:`Sist: ${was} → samme vekt, ett rep til`}
+function noteDay(b){const ex=stepsOf(b).map((x,i)=>{const m=x.match(/^(.*?)\s+(\d+)\s*×\s*(.+?)(?:\s*\((.*)\))?$/);return m?{name:m[1],targetSets:m[2],targetReps:m[3],primary:i<3}:null}).filter(Boolean);
+ return ex.length?{name:titleOf(b),subtitle:'2 reps i reserve',exercises:ex}:null}
+function strengthHTML(b,L,idx){const day=(idx!=null&&L.sched[idx])||noteDay(b);if(!day||!Array.isArray(day.exercises)||!day.exercises.length)return '';
+ const S=(i,t,sub)=>stepRow(ckey(b,'s'+i),t,!!st.chk[ckey(b,'s'+i)],sub);let i=0,h='';
+ h+='<h3>Før økta</h3>'+S(i++,'Spis et måltid med karbo og protein 1–2 timer før')+S(i++,'Pakk: treningstøy, sko, vannflaske, håndkle')+S(i++,'Mobilen på «ikke forstyrr»');
+ h+='<h3>Oppvarming · 10 min</h3>'+S(i++,'5 min sykkel eller roing til du er lett svett')+S(i++,'Nakke, hofter og skuldre: 10 rolige rotasjoner hver vei')+S(i++,`Oppvarmingssett på ${esc(day.exercises[0].name)}: 10 lett · 5 på 50 % · 3 på 70 % · 1 på 85 %`);
+ h+=`<h3>${esc(day.name)} · ${esc(day.subtitle||'')}</h3>`;
+ day.exercises.forEach(ex=>{h+=S(i++,`<b>${esc(ex.name)}</b> · ${ex.targetSets} × ${esc(ex.targetReps)}`,`Pause ${ex.primary?'2–3 min':'90 sek'} · ${esc(nextTarget(ex,lastTop(L,ex)))}`)});
+ h+='<h3>Etter</h3>'+S(i++,'Logg alle sett i treningsappen')+S(i++,'Proteinmåltid innen 2 timer (minst 40 g protein)')+S(i++,'Drikk 0,5 l vann')+S(i++,'Dusj og stell');
+ return h}
+function lekserHTML(b){const tk=key(new Date()),lim=key(add(new Date(),14));
+ const open=st.tasks.filter(t=>t.st!==2&&(!t.d||t.d<=lim)).sort((a,c)=>(a.d||'9').localeCompare(c.d||'9'));
+ if(!open.length)return '<h3>Skolearbeid</h3><p class="empty">Ingenting som haster. Jobb med det du øver på i Skole-fanen.</p>';
+ return '<h3>Ta dem i denne rekkefølgen</h3>'+open.map(t=>{const sb=subj(t.sub),late=t.d&&t.d<tk;
+  return `<label class="st"><input type="checkbox" data-task="${t.id}"><span>${esc(t.t)}<small style="${late?'color:var(--warn)':''}">${esc(sb?sb.n:'')} · ${esc(dueText(t))}</small></span></label>`}).join('')}
+let det=null;
+function openDetail(b){det=b;renderDetail();$('dov').classList.add('on')}
+function renderDetail(){const b=det;if(!b)return;const c=colOf(b),d=dt(b.d),L=stepsOf(b);let body='';
+ if(b.k==='styrke'){const L2=liftData(),m=liftMap([b.d])[b.id]||{},idx=b.lift!=null?b.lift:m.idx;
+  body=strengthHTML(b,L2,idx);if(m.done)body=`<p class="note">✓ Ferdig: ${esc(m.label||'')}</p>`+body}
+ if(b.auto==='lekser')body+=lekserHTML(b);
+ if(!body||b.k!=='styrke')body+=L.map((x,i)=>isHead(x)?`<h3>${linkify(x.slice(0,-1))}</h3>`:stepRow(ckey(b,i),linkify(x),!!st.chk[ckey(b,i)])).join('');
+ const all=[...document.createRange().createContextualFragment(body).querySelectorAll('input[data-ck]')],dn=all.filter(x=>x.checked).length;
+ const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start økta</button>':'';
+ $('dmd').style.setProperty('--c',c);
+ $('dmd').innerHTML=`<h2>${esc(titleOf(b))}</h2><p class="dsub">${DL[wdOf(d)]} ${d.getDate()}. ${MN[d.getMonth()]} · ${fm(b.s)}–${fm(b.e)} · ${b.e-b.s} min</p>`
+  +(all.length?`<div class="dprog"><i style="width:${dn/all.length*100}%"></i></div>`:'')
+  +(body?`<div class="steps">${body}</div>`:'<p class="empty">Ingen sjekkliste ennå. Trykk «Endre» og skriv ett punkt per linje.</p>')
+  +`<div class="acts"><button type="button" class="ghost" id="dedit">Endre</button><span class="sp"></span><button type="button" id="dclose">Lukk</button>${liftBtn}</div>`}
+const closeD=()=>{$('dov').classList.remove('on');det=null};
+$('dov').onclick=e=>{if(e.target.id==='dov'||e.target.id==='dclose'){closeD();return}
+ if(e.target.id==='dedit'){const b=det;closeD();openBlock(b);return}
+ if(e.target.id==='dlift'){const b=det,m=liftMap([b.d])[b.id]||{};closeD();openLift(b.lift!=null?b.lift:m.idx!=null?m.idx:null);return}
+ const ck=e.target.closest('input[data-ck]');if(ck){if(ck.checked)st.chk[ck.dataset.ck]=1;else delete st.chk[ck.dataset.ck];save();renderDetail();renderAll();return}
+ const tk=e.target.closest('input[data-task]');if(tk){const t=st.tasks.find(x=>x.id===tk.dataset.task);if(t){snap();t.st=2;save();renderDetail();renderAll();toast('Markert som ferdig')}}};
+
 /* ---------- calendar interaction ---------- */
 let drag=null,justDragged=false;
 const cal=$('cal');
@@ -685,7 +891,7 @@ addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy
  if(c&&c!==el.parentNode)c.appendChild(el);if(c)drag.d=c.dataset.day;
  el.style.top=(drag.s-S0)*PX+1+'px';el.style.left='3px';el.style.width='calc(100% - 6px)';sp.textContent=fm(drag.s)+'–'+fm(drag.e)});
 addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;
- if(!d.moved){openBlock({...d.b});return}
+ if(!d.moved){openDetail({...d.b});return}
  justDragged=true;setTimeout(()=>justDragged=false,50);
  if(d.s!==d.b.s||d.e!==d.b.e||d.d!==d.b.d){snap();
   if(d.b.rec){detach(d.b,{s:d.s,e:d.e,d:d.d});toast('Flyttet bare denne gangen. Fast blokk de andre ukene.')}
@@ -895,7 +1101,7 @@ $('cl').addEventListener('input',e=>{if(e.target.dataset.i==null)return;st.cfg.c
 $('cl').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null||st.cfg.colors.length<3)return;st.cfg.colors.splice(+i,1);save();apply();renderAll();fillSet()});
 $('cadd').onclick=()=>{if(st.cfg.colors.length>=16)return;st.cfg.colors.push('#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'));save();apply();renderAll();fillSet()};
 $('creset').onclick=()=>{snap();st.cfg={...DEF,colors:DEF.colors.slice(),cat:{...DEF.cat}};save();apply();renderAll();fillSet();toast('Utseendet er tilbakestilt')};
-addEventListener('keydown',e=>{if(e.key==='Escape')['bov','tov','sov','wov','lov'].forEach(id=>$(id).classList.remove('on'))});
+addEventListener('keydown',e=>{if(e.key==='Escape')['bov','tov','sov','wov','lov','dov'].forEach(id=>$(id).classList.remove('on'))});
 
 /* ---------- render all / boot ---------- */
 function renderAll(){if(view==='uke')renderWeek();else if(view==='oversikt')renderOverview();else if(view==='skole')renderSkole();else if(view==='trening')renderTbar()}
