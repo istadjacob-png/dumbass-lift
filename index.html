@@ -128,6 +128,11 @@ label,.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight
 .steps label.st.done>span{color:var(--mut);text-decoration:line-through}
 .steps small{display:block;color:var(--mut);font-size:13px}
 .steps a{color:var(--acc);font-weight:600}
+.qlv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:64px}.qlv b{font-size:17px}.qlv span{font-weight:400;font-size:14px;color:var(--mut)}.qlv em{font-style:normal;font-size:13px;color:var(--acc)}
+.qq{font-size:20px!important;line-height:1.3}
+.qopt{text-align:left;font-weight:600;padding:10px 14px;min-height:52px;line-height:1.3}
+.qopt.ok{background:color-mix(in srgb,#1fa26b 18%,var(--bg));border-color:#1fa26b;opacity:1}.qopt.bad{background:color-mix(in srgb,var(--warn) 15%,var(--bg));border-color:var(--warn);opacity:1}
+.qwhy{margin:0;font-size:15px}.qwhy span{color:var(--mut)}.steps .qwhy{padding:8px 0;border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg label{flex-direction:row;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .seg input{width:auto;min-height:0}
 .tpl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -269,6 +274,10 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
     <ul id="alist"></ul>
   </div>
   <div class="card">
+    <h2>Øv til prøver</h2>
+    <button type="button" class="qlv" id="quizb" style="width:100%"><b>Muskler og skjelett</b><span>Treningslære · Lett, Medium eller Jacob-nivå</span></button>
+  </div>
+  <div class="card">
     <h2>Øving</h2>
     <form class="row" id="pf" style="margin-bottom:6px">
       <input id="pt" placeholder="Noe du skal øve på…" required autocomplete="off" style="flex:2 1 160px">
@@ -287,6 +296,9 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
     <div class="ttab" id="ttab"></div>
   </div>
 </div></section>
+
+<!-- quiz -->
+<div class="ov" id="qov"><div class="md" id="qmd"></div></div>
 
 <!-- block detail -->
 <div class="ov" id="dov"><div class="md" id="dmd"></div></div>
@@ -390,7 +402,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-08.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-08.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -610,6 +622,11 @@ function applyJobb(s){const w0=key(mon(new Date())),tk=key(new Date()),R=id=>s.r
  if(!R('pl-lekser-4'))s.rec.push({id:'pl-lekser-4',wd:4,t:'Lekser',s:1110,e:1155,c:1,n:PLAN.lekser,auto:'lekser',on:true,from:w0});
  // historie-forberedelsen lå onsdag 15:30 – flytt til tirsdag (frist på arket er onsdag)
  s.blocks.forEach(b=>{if(b.d==='2026-12-09'&&b.t==='Historie: forbered fagsamtale'&&tk<='2026-12-08'){b.d='2026-12-08';b.s=930;b.e=975}})}
+function addHist3(s){if(key(new Date())>'2026-12-11'||s.blocks.some(b=>b.t==='Historie: siste gjennomgang'))return;const h=subjFor('Historie',s.subj);
+ s.blocks.push({id:uid(),t:'Historie: siste gjennomgang',d:'2026-12-11',s:435,e:455,c:3,...(h?{k:'fag:'+h.id}:{}),n:`Les stikkordarket ditt én gang (5 min)
+Si 3 setninger høyt om hvert tema uten å se
+Ha klar én årsak og én konsekvens av svartedauden
+Husk: møt opp til din egen tid, og bygg videre på det de andre sier`})}
 function seedPlan(s){const w0=key(mon(new Date())),tk=key(new Date());
  const R=(id,wd,t,a,b,c,n,x)=>{if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t,s:a,e:b,c,n,on:true,from:w0,...(x||{})})};
  [0,1,2,3,4,5,6].forEach(wd=>{const we=wd>=5;
@@ -676,6 +693,7 @@ if(!st.goals.length&&!st.mig.goals){st.goals=[{id:uid(),t:'Recomp: sterkere og l
 if(!st.mig.gr3){applyGrPlan(st);st.mig.gr3=1;Store.save()}
 if(!st.mig.plan1){seedPlan(st);st.mig.plan1=1;Store.save()}
 if(!st.mig.jobb1){applyJobb(st);st.mig.jobb1=1;Store.save()}
+if(!st.mig.hist3){addHist3(st);st.mig.hist3=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -893,6 +911,93 @@ $('dov').onclick=e=>{if(e.target.id==='dov'||e.target.id==='dclose'){closeD();re
  if(e.target.id==='dlift'){const b=det,m=liftMap([b.d])[b.id]||{};closeD();openLift(b.lift!=null?b.lift:m.idx!=null?m.idx:null);return}
  const ck=e.target.closest('input[data-ck]');if(ck){if(ck.checked)st.chk[ck.dataset.ck]=1;else delete st.chk[ck.dataset.ck];save();renderDetail();renderAll();return}
  const tk=e.target.closest('input[data-task]');if(tk){const t=st.tasks.find(x=>x.id===tk.dataset.task);if(t){snap();t.st=2;save();renderDetail();renderAll();toast('Markert som ferdig')}}};
+
+/* ---------- øving: muskler og skjelett (treningslære) – lett / medium / jacob-nivå ---------- */
+// [spørsmål, riktig, feil1, feil2, feil3, forklaring]
+const QUIZ={
+ lett:{n:'Lett',d:'Navn på de viktigste beina og musklene',q:[
+ ['Hvor mange bein har et voksent menneske?','206','106','306','186','Et voksent skjelett har 206 bein. Babyer har flere, men noen vokser sammen.'],
+ ['Hva er det latinske navnet på lårbeinet?','Femur','Tibia','Humerus','Fibula','Femur er kroppens lengste og sterkeste bein.'],
+ ['Hvilken muskel ligger foran på overarmen og bøyer albuen?','Biceps','Triceps','Deltoideus','Trapezius','Biceps brachii bøyer albuen, for eksempel i curl.'],
+ ['Hvilken muskel strekker albuen?','Triceps','Biceps','Pectoralis major','Latissimus dorsi','Triceps sitter bak på overarmen og strekker albuen, for eksempel i dips og pushdown.'],
+ ['Hva er de tre typene muskelvev?','Skjelett-, glatt og hjertemuskulatur','Rød, hvit og gul muskulatur','Store, mellomstore og små muskler','Sener, leddbånd og brusk','Skjelettmuskulatur styrer du selv. Glatt muskulatur (tarm, blodårer) og hjertemuskulatur går av seg selv.'],
+ ['Hva fester en muskel til et bein?','Sene','Leddbånd','Brusk','Nerve','Sener fester muskel til bein. Leddbånd fester bein til bein.'],
+ ['Hva fester bein til bein i et ledd?','Leddbånd','Sene','Muskel','Benmarg','Leddbånd (ligamenter) holder leddet stabilt.'],
+ ['Hvor sitter quadriceps?','Forsiden av låret','Baksiden av låret','Leggen','Setet','Quadriceps («firehodet lårmuskel») strekker kneet.'],
+ ['Hvor sitter hamstrings?','Baksiden av låret','Forsiden av låret','Magen','Korsryggen','Hamstrings bøyer kneet og strekker hofta.'],
+ ['Hva heter den største setemuskelen?','Gluteus maximus','Gluteus minimus','Piriformis','Iliopsoas','Gluteus maximus er kroppens største muskel.'],
+ ['Hva beskytter hjernen?','Kraniet','Brystbeinet','Ribbeina','Bekkenet','Kraniet (hodeskallen) er flate bein som har vokst sammen.'],
+ ['Hva beskytter hjertet og lungene?','Brystkassen','Kraniet','Bekkenet','Skulderbladet','Brystkassen består av ribbeina, brystbeinet og brystvirvlene.'],
+ ['Hva heter den store leggmuskelen?','Gastrocnemius','Quadriceps','Sartorius','Biceps femoris','Gastrocnemius (tvillingleggmuskelen) strekker ankelen, som når du står på tå.'],
+ ['Hva heter den store brystmuskelen?','Pectoralis major','Latissimus dorsi','Trapezius','Serratus anterior','Pectoralis major er hovedmuskelen i benkpress og push-ups.'],
+ ['Hvilken type ledd er kneet?','Hengselledd','Kuleledd','Sadelledd','Dreieledd','Kneet beveger seg mest i én retning (bøye/strekke), som et hengsel.'],
+ ['Hvilken type ledd er hofta?','Kuleledd','Hengselledd','Glideledd','Sadelledd','Lårbeinshodet er en kule i en skål i bekkenet, så hofta kan bevege seg i alle retninger.'],
+ ['Hva er IKKE en oppgave skjelettet har?','Lage fordøyelsesenzymer','Lage blodceller','Beskytte organer','Lagre kalsium','Skjelettet gir støtte, beskyttelse, bevegelse, lager blodceller og lagrer mineraler.'],
+ ['Hva heter «sixpack-muskelen»?','Rectus abdominis','Obliquus externus','Erector spinae','Transversus abdominis','Rectus abdominis går rett ned foran på magen og bøyer overkroppen fremover.']]},
+ medium:{n:'Medium',d:'Funksjon, ledd, muskelarbeid og muskelgrupper',q:[
+ ['Hvor mange halsvirvler har vi?','7','5','12','9','Ryggsøylen: 7 halsvirvler, 12 brystvirvler, 5 lendevirvler, korsbeinet og halebeinet.'],
+ ['Hvor mange brystvirvler har vi?','12','7','5','10','Det er 12 brystvirvler, én for hvert ribbeinspar.'],
+ ['Hvor mange lendevirvler har vi?','5','7','12','4','Lendevirvlene er de største virvlene fordi de bærer mest vekt.'],
+ ['Hvor lages blodcellene?','I den røde benmargen','I den gule benmargen','I brusken','I leddvæsken','Rød benmarg lager røde og hvite blodceller og blodplater. Gul benmarg er mest fett.'],
+ ['Hva heter muskelen som gjør hovedjobben i en bevegelse?','Agonist','Antagonist','Synergist','Fiksator','Agonisten utfører bevegelsen. Antagonisten jobber motsatt vei.'],
+ ['Når du bøyer albuen, hva er triceps?','Antagonist','Agonist','Synergist','Fiksator','Biceps er agonist og bøyer. Triceps er antagonist og må slappe av og bli lengre.'],
+ ['Du senker stanga mot brystet i benk. Hvilket muskelarbeid gjør brystmuskelen?','Eksentrisk','Konsentrisk','Isometrisk','Isokinetisk','Eksentrisk = muskelen jobber mens den blir lengre (bremser vekta).'],
+ ['Hvilket muskelarbeid er en planke?','Isometrisk','Konsentrisk','Eksentrisk','Plyometrisk','Isometrisk = muskelen jobber uten at lengden endrer seg.'],
+ ['Hvilke fire muskler er quadriceps?','Rectus femoris, vastus lateralis, vastus medialis og vastus intermedius','Biceps femoris, semitendinosus, semimembranosus og gracilis','Gluteus maximus, medius, minimus og piriformis','Soleus, gastrocnemius, tibialis anterior og peroneus','Alle fire fester på kneskåla via patellasenen og strekker kneet.'],
+ ['Hvilke tre muskler er hamstrings?','Biceps femoris, semitendinosus og semimembranosus','Rectus femoris, sartorius og gracilis','Soleus, gastrocnemius og tibialis','Gluteus maximus, medius og minimus','Hamstrings bøyer kneet og strekker hofta.'],
+ ['Hvilken muskelfibertype er mest utholdende?','Type 1 (langsomme)','Type 2x','Type 2a','Alle er like','Type 1 har mange mitokondrier og blodårer og blir lite trøtte, men er svake og trege.'],
+ ['Hvor finner du glatt muskulatur?','I tarmen og blodårene','I biceps','I hjertet','I tunga','Glatt muskulatur er ufrivillig og finnes i indre organer og blodårer.'],
+ ['Hvordan er hjertemuskulatur?','Ufrivillig og tverrstripet','Frivillig og glatt','Frivillig og tverrstripet','Ufrivillig og glatt','Hjertemuskelen er tverrstripet som skjelettmuskler, men den går av seg selv.'],
+ ['Hvilken type ledd er skulderleddet?','Kuleledd','Hengselledd','Sadelledd','Dreieledd','Skulderen er kroppens mest bevegelige ledd, men derfor også ustabilt.'],
+ ['Hvilket ledd bruker du når du rister på hodet («nei»)?','Dreieledd','Kuleledd','Hengselledd','Sadelledd','Leddet mellom 1. og 2. halsvirvel er et dreieledd (tappledd).'],
+ ['Hvilken type ledd er rotleddet i tommelen?','Sadelledd','Kuleledd','Hengselledd','Dreieledd','Sadelleddet lar tommelen bevege seg mot de andre fingrene.'],
+ ['Hva dekker leddflatene og gjør at de glir lett?','Brusk','Sene','Benmarg','Beinhinne','Leddbrusk og leddvæske gir nesten ingen friksjon.'],
+ ['Hvilken muskel trekker armen ned og bak, som i nedtrekk og roing?','Latissimus dorsi','Pectoralis major','Deltoideus','Biceps brachii','Latissimus dorsi er den store ryggmuskelen som gir «V-formen».'],
+ ['Hvilken muskel bøyer hofta (løfter kneet opp)?','Iliopsoas','Gluteus maximus','Hamstrings','Gastrocnemius','Iliopsoas går fra korsryggen og bekkenet til lårbeinet og er den sterkeste hoftebøyeren.'],
+ ['Hva heter muskelen som strekker ryggen?','Erector spinae','Rectus abdominis','Trapezius','Rhomboideus','Erector spinae går langs hele ryggsøylen og holder deg oppreist.']]},
+ jacob:{n:'Jacob-nivå',d:'Veldig vanskelig: muskelfysiologi, fester, latin og trening',q:[
+ ['Hvilke to proteiner glir over hverandre når en muskel trekker seg sammen?','Aktin og myosin','Kollagen og elastin','Troponin og keratin','Hemoglobin og myoglobin','Glidefilamentteorien: myosinhodene drar aktintrådene inn mot midten av sarkomeret.'],
+ ['Hvilket stoff må frigjøres i muskelcellen for at myosin skal kunne binde til aktin?','Kalsium','Natrium','Jern','Glukose','Nervesignalet gjør at kalsium frigjøres. Kalsium flytter troponin/tropomyosin så bindingsstedene på aktin blir ledige.'],
+ ['Hva heter den minste enheten i en muskelfiber som kan trekke seg sammen?','Sarkomer','Myofibrill','Motorisk enhet','Fascikkel','Sarkomerer ligger etter hverandre i myofibrillene. Muskel → fascikkel → muskelfiber → myofibrill → sarkomer.'],
+ ['Hva er en motorisk enhet?','Én motornevron og alle muskelfibrene den styrer','En muskel og sena dens','Et ledd med alle musklene rundt','Alle musklene i én kroppsdel','Små motoriske enheter gir finmotorikk. Store gir mye kraft.'],
+ ['Hvilken energikilde bruker muskelen direkte til å trekke seg sammen?','ATP','Glukose','Kreatinfosfat','Laktat','Bare ATP brukes direkte. Kreatinfosfat, glukose og fett brukes til å lage nytt ATP.'],
+ ['Hvilken del av quadriceps krysser både hofta og kneet?','Rectus femoris','Vastus lateralis','Vastus medialis','Vastus intermedius','Rectus femoris fester på bekkenet, så den bøyer også hofta. De tre vastus-musklene krysser bare kneet.'],
+ ['Hvorfor kjenner du hamstrings så godt i rumensk markløft?','De krysser hofta og strekkes når du bøyer i hofta','De jobber bare isometrisk','Quadriceps er slått av','De fester på leggbeinet alene','Hamstrings strekker hofta. Når du bøyer deg fram med nesten strake knær, blir de strukket under belastning (eksentrisk).'],
+ ['Hvilken leggmuskel jobber mest i sittende tåhev med bøyd kne?','Soleus','Gastrocnemius','Tibialis anterior','Peroneus longus','Gastrocnemius krysser kneet og blir slakk når kneet er bøyd, så soleus gjør mesteparten av jobben.'],
+ ['Hvilken fibertype rekrutteres sist når belastningen øker (størrelsesprinsippet)?','Type 2x','Type 1','Type 2a','Alle samtidig','Hennemans størrelsesprinsipp: små enheter (type 1) først, så 2a, og 2x bare ved nesten maksimal innsats.'],
+ ['Hva skjer i muskelen ved hypertrofi?','Muskelfibrene blir tykkere med flere kontraktile proteiner','Muskelen får flere sener','Fett blir gjort om til muskel','Beina blir lengre','Hypertrofi = fibrene blir tykkere (mer aktin og myosin). Det krever nok belastning, protein og søvn.'],
+ ['Hvilket muskelarbeid gir mest stølhet dagene etter?','Eksentrisk','Konsentrisk','Isometrisk','Alle gir like mye','Eksentrisk arbeid gir mest mikroskader i muskelen og derfor mest stølhet (DOMS).'],
+ ['Hvor fester biceps brachii nederst?','På spolebeinet (radius)','På albuebeinet (ulna)','På overarmsbeinet (humerus)','På skulderbladet (scapula)','Fordi biceps fester på radius, vrir den også underarmen så håndflata snur opp (supinasjon).'],
+ ['Hvilken del av deltoideus løfter armen rett ut til siden?','Midtre del','Fremre del','Bakre del','Alle like mye','Midtre deltoid gjør abduksjon (sidehev). Fremre løfter fram, bakre trekker bakover.'],
+ ['Hva er det latinske navnet på skulderbladet?','Scapula','Clavicula','Sternum','Humerus','Clavicula = kragebeinet, sternum = brystbeinet, humerus = overarmsbeinet.'],
+ ['Hva er det latinske navnet på kneskåla?','Patella','Talus','Calcaneus','Fibula','Patella er et sesambein som ligger inne i quadricepssena og gir bedre vektarm.'],
+ ['Hvilken muskel trener du mest i shrugs?','Trapezius (øvre del)','Latissimus dorsi','Serratus anterior','Rhomboideus','Øvre trapezius løfter skulderbladene. Viktig for nakkestyrke i bryting.'],
+ ['Hva heter hinnen rundt beinet som gir næring og lar beinet vokse i tykkelse?','Beinhinnen (periost)','Epifyseskiva','Leddkapselen','Leddbrusken','Periost har mange nerver og blodårer. Derfor gjør et slag på leggen så vondt.'],
+ ['Hvor vokser lange bein i lengde hos ungdom?','I vekstsonene (epifyseskivene)','I midten av beinet','I benmargen','I leddbrusken','Epifyseskivene lukkes etter puberteten, og da stopper lengdeveksten.'],
+ ['Hva sier Wolffs lov?','Beinvev tilpasser seg belastningen det får','Muskler vokser bare av protein','Sener er sterkere enn bein','Ledd slites av trening','Tung styrketrening og hopp gir tettere og sterkere bein.'],
+ ['Hva er hovedfunksjonen til gluteus maximus?','Strekke hofta','Bøye hofta','Bøye kneet','Strekke ankelen','Hofteekstensjon: å reise seg fra knebøy, hip thrust og å løfte en motstander i bryting.'],
+ ['Hva gjør pectoralis major i skulderen under benkpress?','Horisontal adduksjon','Abduksjon','Utadrotasjon','Ekstensjon av albuen','Brystmuskelen fører overarmen fram og inn mot midten av kroppen. Triceps strekker albuen.'],
+ ['Hva skiller type 2a fra type 2x?','2a er raske, men tåler mer før de blir trøtte','2a er langsomme fibre','2x er mest utholdende','Det finnes ingen forskjell','Type 2a er en mellomting: raske og sterke, men med bedre utholdenhet enn 2x.']]}};
+let qz=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizStart(lv){const L=QUIZ[lv];qz={lv,i:0,ok:0,miss:[],list:shuf(L.q).slice(0,10).map(q=>({q:q[0],ok:q[1],opts:shuf(q.slice(1,5)),why:q[5]})),ans:null};renderQuiz()}
+function renderQuiz(){const el=$('qmd');st.quiz=st.quiz||{};
+ if(!qz){el.innerHTML=`<h2>Muskler og skjelett</h2><p class="dsub">Treningslære · velg nivå · 10 spørsmål</p>`+Object.entries(QUIZ).map(([k,v])=>`<button type="button" class="qlv" data-lv="${k}"><b>${v.n}</b><span>${v.d}</span>${st.quiz[k]!=null?`<em>Beste: ${st.quiz[k]}/10</em>`:''}</button>`).join('')+`<div class="acts"><span class="sp"></span><button type="button" data-qx>Lukk</button></div>`;return}
+ if(qz.i>=qz.list.length){const best=Math.max(st.quiz[qz.lv]||0,qz.ok);st.quiz[qz.lv]=best;save();
+  const msg=qz.ok===10?'Full pott!':qz.ok>=8?'Sterkt.':qz.ok>=5?'Godt i gang. Ta en runde til.':'Les gjennom svarene under og prøv igjen.';
+  el.innerHTML=`<h2>${qz.ok} av 10</h2><p class="dsub">${QUIZ[qz.lv].n} · ${msg}</p>`+(qz.miss.length?`<div class="steps"><h3>Lær deg disse</h3>${qz.miss.map(m=>`<p class="qwhy"><b>${esc(m.q)}</b><br>Riktig: ${esc(m.ok)}<br><span>${esc(m.why)}</span></p>`).join('')}</div>`:'')
+   +`<div class="acts"><button type="button" class="ghost" data-qback>Bytt nivå</button><span class="sp"></span><button type="button" data-qx>Lukk</button><button type="button" class="pri" data-lv="${qz.lv}">Ny runde</button></div>`;return}
+ const q=qz.list[qz.i],a=qz.ans;
+ el.innerHTML=`<p class="dsub" style="margin:0">${QUIZ[qz.lv].n} · ${qz.i+1} av ${qz.list.length} · ${qz.ok} riktige</p><div class="dprog"><i style="width:${qz.i/qz.list.length*100}%"></i></div><h2 class="qq">${esc(q.q)}</h2>`
+  +q.opts.map(o=>`<button type="button" class="qopt${a?(o===q.ok?' ok':o===a?' bad':''):''}" data-opt="${esc(o)}" ${a?'disabled':''}>${esc(o)}</button>`).join('')
+  +(a?`<p class="qwhy">${a===q.ok?'<b>Riktig!</b> ':'<b>Feil.</b> '}${esc(q.why)}</p><div class="acts"><button type="button" class="ghost" data-qback>Avslutt</button><span class="sp"></span><button type="button" class="pri" data-qnext>${qz.i+1<qz.list.length?'Neste':'Se resultat'}</button></div>`:`<div class="acts"><button type="button" class="ghost" data-qback>Avslutt</button></div>`)}
+function openQuiz(){qz=null;renderQuiz();$('qov').classList.add('on')}
+$('qov').onclick=e=>{const t=e.target;if(t.id==='qov'||t.closest('[data-qx]')){$('qov').classList.remove('on');qz=null;return}
+ if(t.closest('[data-qback]')){qz=null;renderQuiz();return}
+ const lv=t.closest('[data-lv]');if(lv){quizStart(lv.dataset.lv);return}
+ const op=t.closest('[data-opt]');if(op&&qz&&!qz.ans){const q=qz.list[qz.i];qz.ans=op.dataset.opt;if(qz.ans===q.ok)qz.ok++;else qz.miss.push(q);renderQuiz();return}
+ if(t.closest('[data-qnext]')){qz.i++;qz.ans=null;renderQuiz()}};
+$('quizb').onclick=openQuiz;
 
 /* ---------- calendar interaction ---------- */
 let drag=null,justDragged=false;
@@ -1118,7 +1223,7 @@ $('cl').addEventListener('input',e=>{if(e.target.dataset.i==null)return;st.cfg.c
 $('cl').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null||st.cfg.colors.length<3)return;st.cfg.colors.splice(+i,1);save();apply();renderAll();fillSet()});
 $('cadd').onclick=()=>{if(st.cfg.colors.length>=16)return;st.cfg.colors.push('#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'));save();apply();renderAll();fillSet()};
 $('creset').onclick=()=>{snap();st.cfg={...DEF,colors:DEF.colors.slice(),cat:{...DEF.cat}};save();apply();renderAll();fillSet();toast('Utseendet er tilbakestilt')};
-addEventListener('keydown',e=>{if(e.key==='Escape')['bov','tov','sov','wov','lov','dov'].forEach(id=>$(id).classList.remove('on'))});
+addEventListener('keydown',e=>{if(e.key==='Escape')['bov','tov','sov','wov','lov','dov','qov'].forEach(id=>$(id).classList.remove('on'))});
 
 /* ---------- render all / boot ---------- */
 function renderAll(){if(view==='uke')renderWeek();else if(view==='oversikt')renderOverview();else if(view==='skole')renderSkole();else if(view==='trening')renderTbar()}
