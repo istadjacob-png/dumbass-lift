@@ -402,7 +402,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-08.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-08.4';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -653,6 +653,16 @@ Sjekk Teams: hvilken gruppe og når fagsamtalen din er`};
 function updHist(s){s.blocks.forEach(b=>{if(b.t==='Historie: forbered fagsamtale'&&b.d==='2026-12-08'){b.t='Historie: vikingtid + norsk middelalder';b.n=HIST.tir}
  if(b.t==='Historie: øv muntlig'&&b.d==='2026-12-10'){b.t='Historie: europeisk middelalder + svartedauden';b.n=HIST.tor;b.s=930;b.e=990}});
  Object.keys(s.chk).forEach(k=>{if(/\|2026-12-(08|10)\|/.test(k)&&s.blocks.some(b=>k.startsWith(b.id+'|')&&/^Historie/.test(b.t)))delete s.chk[k]})}
+/* lappen: oppkjøring tidligst 15. april 2027 (18 år). TGK + mørkekjøring er ferdig. */
+function addLappen(s){const w0=key(mon(new Date()));
+ const g='Lappen: bestå oppkjøringen rett etter 18-årsdagen 15. april 2027';if(!s.goals.some(x=>x.t===g))s.goals.push({id:uid(),t:g,done:false});
+ [['lap-sok','Lappen: søk om førerkort klasse B på vegvesen.no (BankID)'],['lap-skole','Lappen: velg trafikkskole og book første kjøretime'],['lap-ledsager','Lappen: avtal øvelseskjøring med ledsager (25+ år)'],['lap-teori','Lappen: book teoriprøven (etter at søknaden er godkjent)']]
+  .forEach(([src,t],i)=>{if(!s.todos.some(x=>x.src===src))s.todos.push({id:uid(),src,w:w0,t,c:0,done:false})});
+ const n=`Bruk en teoriapp eller teoriprøver på nett
+Ta én hel prøve, eller ett kapittel hvis du har dårlig tid
+Les forklaringen på ALLE feil, også de du gjettet riktig på
+Mål før teoriprøven: maks 7 feil av 45, tre ganger på rad`;
+ [[0,1095],[1,1035],[4,1155],[6,1125]].forEach(([wd,a])=>{const id='pl-teori-'+wd;if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t:'Teori til lappen',s:a,e:a+15,c:0,n,on:true,from:w0})})}
 function addHist3(s){if(key(new Date())>'2026-12-11'||s.blocks.some(b=>b.t==='Historie: siste gjennomgang'))return;const h=subjFor('Historie',s.subj);
  s.blocks.push({id:uid(),t:'Historie: siste gjennomgang',d:'2026-12-11',s:435,e:455,c:3,...(h?{k:'fag:'+h.id}:{}),n:`Les stikkordarket ditt én gang (5 min)
 Si 3 setninger høyt om hvert tema uten å se
@@ -726,6 +736,7 @@ if(!st.mig.plan1){seedPlan(st);st.mig.plan1=1;Store.save()}
 if(!st.mig.jobb1){applyJobb(st);st.mig.jobb1=1;Store.save()}
 if(!st.mig.hist3){addHist3(st);st.mig.hist3=1;Store.save()}
 if(!st.mig.hist4){updHist(st);st.mig.hist4=1;Store.save()}
+if(!st.mig.lappen1){addLappen(st);st.mig.lappen1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
