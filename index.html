@@ -402,7 +402,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-08.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-08.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -622,6 +622,37 @@ function applyJobb(s){const w0=key(mon(new Date())),tk=key(new Date()),R=id=>s.r
  if(!R('pl-lekser-4'))s.rec.push({id:'pl-lekser-4',wd:4,t:'Lekser',s:1110,e:1155,c:1,n:PLAN.lekser,auto:'lekser',on:true,from:w0});
  // historie-forberedelsen lå onsdag 15:30 – flytt til tirsdag (frist på arket er onsdag)
  s.blocks.forEach(b=>{if(b.d==='2026-12-09'&&b.t==='Historie: forbered fagsamtale'&&tk<='2026-12-08'){b.d='2026-12-08';b.s=930;b.e=975}})}
+const HIST={tir:`Les forberedelsesarket i kanalen «Uke 45-49» + notatet ditt (Dokumenter › Fagsamtale_historie_11des)
+Vikingtid · 20 min:
+Start og slutt: Lindisfarne 793 – Stamford Bridge 1066
+Hvorfor dro de ut? Folkevekst, gode skip, rikdom i klostre, handel, ære
+Hvor: nordmenn vest, danskene til England/Frankrike, svenskene øst
+Rikssamling: Harald Hårfagre, Hafrsfjord ca. 872
+Kilder: sagaene er skrevet ~200 år etter – kildekritikk!
+Norsk middelalder · 20 min:
+Stiklestad 1030 → Olav den hellige → kristning gir sterkere kongemakt
+Borgerkrigstiden 1130–1240: birkebeinere mot baglere
+Storhetstiden: Håkon Håkonsson, Magnus Lagabøtes landslov 1274
+Nedgang: union 1319, svartedauden 1349, Kalmarunionen 1397, under Danmark 1537
+Avslutt:
+Skriv 5 stikkord per tema på én lapp`,
+ tor:`Europeisk middelalder · 15 min:
+Føydalisme: konge gir len til adel mot troskap, bønder jobber mot beskyttelse
+Stendersamfunnet: de som ber, kjemper og arbeider
+Kirken: paven, klostre, tiende (10 %) – hvorfor så mektig?
+Svartedauden · 15 min:
+Yersinia pestis, lopper på rotter. Til Bergen med skip 1349
+Døde: ca. 1/3 av Europa, 50–60 % i Norge
+Forklaringer: Guds straff, dårlig luft, syndebukker
+Følger: øde gårder, svakere stat → union. Bøndene fikk mer jord og lavere landskyld
+Drøfting høyt · 2 min hver:
+Var vikingene mest røvere eller handelsfolk?
+Var svartedauden hovedårsaken til at Norge mistet selvstendigheten?
+Kan svartedauden ha hatt positive følger? For hvem?
+Sjekk Teams: hvilken gruppe og når fagsamtalen din er`};
+function updHist(s){s.blocks.forEach(b=>{if(b.t==='Historie: forbered fagsamtale'&&b.d==='2026-12-08'){b.t='Historie: vikingtid + norsk middelalder';b.n=HIST.tir}
+ if(b.t==='Historie: øv muntlig'&&b.d==='2026-12-10'){b.t='Historie: europeisk middelalder + svartedauden';b.n=HIST.tor;b.s=930;b.e=990}});
+ Object.keys(s.chk).forEach(k=>{if(/\|2026-12-(08|10)\|/.test(k)&&s.blocks.some(b=>k.startsWith(b.id+'|')&&/^Historie/.test(b.t)))delete s.chk[k]})}
 function addHist3(s){if(key(new Date())>'2026-12-11'||s.blocks.some(b=>b.t==='Historie: siste gjennomgang'))return;const h=subjFor('Historie',s.subj);
  s.blocks.push({id:uid(),t:'Historie: siste gjennomgang',d:'2026-12-11',s:435,e:455,c:3,...(h?{k:'fag:'+h.id}:{}),n:`Les stikkordarket ditt én gang (5 min)
 Si 3 setninger høyt om hvert tema uten å se
@@ -694,6 +725,7 @@ if(!st.mig.gr3){applyGrPlan(st);st.mig.gr3=1;Store.save()}
 if(!st.mig.plan1){seedPlan(st);st.mig.plan1=1;Store.save()}
 if(!st.mig.jobb1){applyJobb(st);st.mig.jobb1=1;Store.save()}
 if(!st.mig.hist3){addHist3(st);st.mig.hist3=1;Store.save()}
+if(!st.mig.hist4){updHist(st);st.mig.hist4=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
