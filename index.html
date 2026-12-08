@@ -390,7 +390,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-07.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-08.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -590,10 +590,26 @@ Vikingtiden
 Norsk middelalder
 Svartedauden
 Finn 2 årsaker og 2 konsekvenser til hvert tema`,
+ jobb:`Før:
+Spis et skikkelig måltid før du drar (du er der i 7 timer)
+Pakk: arbeidsklær, matboks + mellommåltid, vannflaske
+Dra i god tid før 16:00
+Etter (23:00):
+Rett hjem, kort kveldsrutine, i seng så fort som mulig`,
  h2:`Sjekk Teams: hvilken gruppe og når fagsamtalen din er
 Si hvert tema høyt i 2 min uten ark (ta tiden)
 Øv på å bygge videre på andre: «Jeg er enig, og i tillegg …»
 Koble temaene: hvordan endret svartedauden Norge?`};
+/* jobb onsdag 16–23: flytt det som kolliderer */
+function applyJobb(s){const w0=key(mon(new Date())),tk=key(new Date()),R=id=>s.rec.find(r=>r.id===id),set=(id,o)=>{const r=R(id);if(r)Object.assign(r,o)};
+ if(!R('pl-jobb-2'))s.rec.push({id:'pl-jobb-2',wd:2,t:'Jobb (Abox)',s:960,e:1380,c:2,n:PLAN.jobb,on:true,from:w0});
+ set('tr-int-2',{on:false});
+ set('tr-int-6',{t:'Solo-økt: teknikk + intervaller',n:GR.solo.replace('bryting i morgen','styrke i morgen'),s:600,e:660,on:true});
+ set('pl-kveld-2',{s:1395,e:1425});
+ s.rec=s.rec.filter(r=>r.id!=='pl-lekser-2');
+ if(!R('pl-lekser-4'))s.rec.push({id:'pl-lekser-4',wd:4,t:'Lekser',s:1110,e:1155,c:1,n:PLAN.lekser,auto:'lekser',on:true,from:w0});
+ // historie-forberedelsen lå onsdag 15:30 – flytt til tirsdag (frist på arket er onsdag)
+ s.blocks.forEach(b=>{if(b.d==='2026-12-09'&&b.t==='Historie: forbered fagsamtale'&&tk<='2026-12-08'){b.d='2026-12-08';b.s=930;b.e=975}})}
 function seedPlan(s){const w0=key(mon(new Date())),tk=key(new Date());
  const R=(id,wd,t,a,b,c,n,x)=>{if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t,s:a,e:b,c,n,on:true,from:w0,...(x||{})})};
  [0,1,2,3,4,5,6].forEach(wd=>{const we=wd>=5;
@@ -659,6 +675,7 @@ if(!st.mig.skole){migrateSkole(st,Store.read('skole-v1'));st.mig.skole=1}
 if(!st.goals.length&&!st.mig.goals){st.goals=[{id:uid(),t:'Recomp: sterkere og lettere',done:false}];st.mig.goals=1}
 if(!st.mig.gr3){applyGrPlan(st);st.mig.gr3=1;Store.save()}
 if(!st.mig.plan1){seedPlan(st);st.mig.plan1=1;Store.save()}
+if(!st.mig.jobb1){applyJobb(st);st.mig.jobb1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -918,7 +935,7 @@ $('todo').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;con
 const BRYTEUKE='bryteuke';
 function renderTpl(){const o=`<option value="${BRYTEUKE}">Bryteuke (hele treningsuka)</option>`+st.tpl.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('ts').innerHTML=o;
  $('td').innerHTML=$('sd').innerHTML=dayOpts();$('td').value=$('sd').value=key(days()[sel]);syncTpl();
- const bu=`<li><span class="strip"><i style="width:40%;background:${st.cfg.cat.bryt}"></i><i style="width:60%;background:${st.cfg.cat.styrke}"></i></span><span class="tt">Bryteuke <span class="tag">styrke man/fre/lør · bryting tir+tor · solo ons</span></span></li>`;
+ const bu=`<li><span class="strip"><i style="width:40%;background:${st.cfg.cat.bryt}"></i><i style="width:60%;background:${st.cfg.cat.styrke}"></i></span><span class="tt">Bryteuke <span class="tag">styrke man/fre/lør · bryting tir+tor · solo søn</span></span></li>`;
  $('tl').innerHTML=bu+st.tpl.map(t=>{const tot=t.items.reduce((a,b)=>a+b.e-b.s,0)||1;return `<li data-id="${t.id}"><span class="strip">${t.items.map(b=>`<i style="width:${(b.e-b.s)/tot*100}%;background:${colOf(b)}"></i>`).join('')}</span><span class="tt">${esc(t.name)} <span class="tag">${t.items.length} blokker</span></span><button class="x" aria-label="Slett mal">×</button></li>`}).join('')}
 function syncTpl(){const w=$('ts').value===BRYTEUKE;$('tdw').style.display=$('trw').style.display=w?'none':''}
 $('ts').onchange=syncTpl;
@@ -926,7 +943,7 @@ $('tplb').onclick=()=>{renderTpl();$('tov').classList.add('on')};
 $('tx').onclick=()=>$('tov').classList.remove('on');
 $('tov').onclick=e=>{if(e.target.id==='tov')$('tov').classList.remove('on')};
 function applyBryteuke(){let n=0;
- const PLAN={0:'tr-styrke-0',1:'tr-bryt-1',2:'tr-int-2',3:'tr-bryt-3',4:'tr-styrke-4',5:'tr-styrke-5'};
+ const PLAN={0:'tr-styrke-0',1:'tr-bryt-1',3:'tr-bryt-3',4:'tr-styrke-4',5:'tr-styrke-5',6:'tr-int-6'};
  days().forEach((d,wd)=>{const k=key(d),ids=PLAN[wd]?[PLAN[wd]]:[];
   ids.forEach(id=>{const r=st.rec.find(x=>x.id===id);if(!r)return;const kk=r.id+'|'+k;
    if(st.blocks.some(b=>b.d===k&&b.from===r.id))return; // already moved/added this week
