@@ -402,7 +402,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-08.4';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-08.5';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -663,6 +663,42 @@ Ta én hel prøve, eller ett kapittel hvis du har dårlig tid
 Les forklaringen på ALLE feil, også de du gjettet riktig på
 Mål før teoriprøven: maks 7 feil av 45, tre ganger på rad`;
  [[0,1095],[1,1035],[4,1155],[6,1125]].forEach(([wd,a])=>{const id='pl-teori-'+wd;if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t:'Teori til lappen',s:a,e:a+15,c:0,n,on:true,from:w0})})}
+/* øvelseskjøring med pappa: fokus etter uke fram mot oppkjøring 15. april 2027 */
+const KJOR=[['2027-01-03','Trinn 2 · bilen og grunnkontroll',`Sett deg riktig: sete, ratt, speil, belte
+Automat: P, R, N, D, parkeringsbrems og kryp
+Igangsetting og myk stopp på tom parkeringsplass
+Svinge og rygge rett bakover
+Parkere i bås forover og bakover`],
+ ['2027-01-24','Boligområde · vikeplikt og kryss',`Høyreregelen i alle kryss uten skilt
+Vikepliktskilt, forkjørsvei og stopp
+Fotgjengere og syklister: se tidlig, senk farten
+Hold fartsgrensen 30/50 og tilpass til føret
+Blikk langt fram og bruk av speil før hver manøver`],
+ ['2027-02-14','By · rundkjøring, feltskifte og lys',`Rundkjøring: velg felt, tegn inn/ut, vikeplikt
+Feltskifte: speil → blinklys → blindsone → skift
+Lyskryss og venstresving med møtende trafikk
+Kollektivfelt og sykkelfelt
+Lommeparkering og rygge inn i bås`],
+ ['2027-03-07','Landevei og motorvei',`Påkjøring: få opp farten i akselerasjonsfeltet
+Avkjøring: tidlig blinklys, senk farten i retardasjonsfeltet
+Avstand: minst 3 sekunder, mer på glatt føre
+Forbikjøring: bare når det er helt trygt (eller la være)
+Vinterføre: myke bevegelser, test bremsene forsiktig`],
+ ['2027-03-28','Trinn 3–4 · kjør selvstendig',`Du planlegger ruten selv, pappa sier ingenting
+Mørkekjøring: nærlys/fjernlys, se etter fotgjengere med refleks
+Økonomisk kjøring: jevn fart, se langt fram
+Blanding: by, landevei og boligfelt på samme tur`],
+ ['2099-12-31','Oppkjøringstrening',`Kjør som på oppkjøring: start med sikkerhetskontroll (lys, dekk, olje, spylevæske)
+Kjør en ukjent rute i 45 min uten hjelp
+Pappa noterer alle feil, gå gjennom dem etterpå
+Egenvurdering: si høyt hva du gjorde bra og hva som kan bli bedre (de spør om dette på oppkjøringen)`]];
+function addKjoring(s){const w0=key(mon(new Date()));
+ [[0,1140,'pl-kjor-0'],[5,840,'pl-kjor-5'],[6,900,'pl-kjor-6']].forEach(([wd,a,id])=>{if(!s.rec.some(r=>r.id===id))s.rec.push({id,wd,t:'Øvelseskjøring med pappa',s:a,e:a+60,c:0,auto:'kjor',on:true,from:w0,n:`Før:
+L-skilt bak på bilen
+Ta med TGK-bevis og legitimasjon`})});
+ const fix=(src,t)=>{const x=s.todos.find(x=>x.src===src);if(x&&!x.done)x.t=t};
+ fix('lap-skole','Lappen: book første kjøretime hos Fram (automat)');
+ fix('lap-ledsager','Lappen: avtal faste kjøredager med pappa (man/lør/søn)')}
 function addHist3(s){if(key(new Date())>'2026-12-11'||s.blocks.some(b=>b.t==='Historie: siste gjennomgang'))return;const h=subjFor('Historie',s.subj);
  s.blocks.push({id:uid(),t:'Historie: siste gjennomgang',d:'2026-12-11',s:435,e:455,c:3,...(h?{k:'fag:'+h.id}:{}),n:`Les stikkordarket ditt én gang (5 min)
 Si 3 setninger høyt om hvert tema uten å se
@@ -737,6 +773,7 @@ if(!st.mig.jobb1){applyJobb(st);st.mig.jobb1=1;Store.save()}
 if(!st.mig.hist3){addHist3(st);st.mig.hist3=1;Store.save()}
 if(!st.mig.hist4){updHist(st);st.mig.hist4=1;Store.save()}
 if(!st.mig.lappen1){addLappen(st);st.mig.lappen1=1;Store.save()}
+if(!st.mig.kjor1){addKjoring(st);st.mig.kjor1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -941,6 +978,7 @@ function renderDetail(){const b=det;if(!b)return;const c=colOf(b),d=dt(b.d),L=st
   body=strengthHTML(b,L2,idx);if(m.done)body=`<p class="note">✓ Ferdig: ${esc(m.label||'')}</p>`+body}
  if(b.auto==='lekser')body+=lekserHTML(b);
  if(!body||b.k!=='styrke')body+=L.map((x,i)=>isHead(x)?`<h3>${linkify(x.slice(0,-1))}</h3>`:stepRow(ckey(b,i),linkify(x),!!st.chk[ckey(b,i)])).join('');
+ if(b.auto==='kjor'){const f=KJOR.find(x=>b.d<x[0])||KJOR[KJOR.length-1];body+=`<h3>Fokus nå: ${esc(f[1])}</h3>`+f[2].split('\n').map((x,i)=>stepRow(ckey(b,'k'+i),esc(x),!!st.chk[ckey(b,'k'+i)])).join('')+'<h3>Etter</h3>'+stepRow(ckey(b,'ke'),'Skriv i kjøreloggen: hvor, hvor lenge, hva gikk bra, hva må øves',!!st.chk[ckey(b,'ke')])}
  const all=[...document.createRange().createContextualFragment(body).querySelectorAll('input[data-ck]')],dn=all.filter(x=>x.checked).length;
  const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start økta</button>':'';
  $('dmd').style.setProperty('--c',c);
