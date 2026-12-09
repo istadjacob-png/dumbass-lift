@@ -1787,7 +1787,7 @@ html,body{background:var(--gFFFFFF);font-family:'Inter',sans-serif;font-weight:4
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_BUILD='2026-12-08.1';  // bump on every deploy — drives auto-update
+const APP_BUILD='2026-12-09.1';  // bump on every deploy — drives auto-update
 const LIBRARY=[
   {id:'flat-bench',name:'Flat Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'middle',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle flat, feet planted, shoulder blades tucked and down.',cues:['Bar touches mid-chest at nipple line','Drive feet through floor for leg drive','Elbows at ~45° to torso','2 seconds down · pause · explode up']}},
   {id:'inc-bench',name:'Incline Bench Press',muscle:'chest',secondary:['triceps','front-delts'],region:'upper',type:'COMPOUND',equipment:'BARBELL',form:{primary:'Bench angle 30–45° (not higher — shifts to front delts).',cues:['Feet planted, shoulder blades tucked','Bar touches upper chest (below collarbone)','Drive bar in slight arc back over shoulders','Focus contraction on upper chest']}},
@@ -2829,35 +2829,35 @@ const PROGRAMS=[
   },
   {
     id:'gr-bryting',
-    name:'GRESK-ROMERSK',
+    name:'GRECO-ROMAN',
     author:'3-årsplan 2026–2029',
-    description:'Styrke A man, B fre, C lør. Bryting i Ski tir/tor og solo-økt søn ligger i ukeplanen. Hver muskelgruppe 2× i uka med ~10 harde sett.',
+    description:'Strength A Mon, B Fri, C Sat. Wrestling in Ski Tue/Thu and solo session Sun are in the weekly plan. Each muscle group 2× per week, ~10 hard sets.',
     schedule:[
-      {dayNum:1,name:'STYRKE A',muscles:'Tung helkropp · mandag',subtitle:'~60 min · 2 reps i reserve',type:'train',exercises:[
-        {libId:'power-clean',name:'Frivending',targetSets:5,targetReps:'3',primary:true,tag:'PRIMARY'},
-        {libId:'squat',name:'Knebøy',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
-        {libId:'flat-bench',name:'Benk',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
-        {libId:'x-weighted-pull-up',name:'Vektet pull-ups',targetSets:4,targetReps:'5-8'},
-        {libId:'rdl',name:'Rumensk markløft',targetSets:3,targetReps:'6-8'},
-        {libId:'gr-neck',name:'Nakke 4 veier',targetSets:2,targetReps:'15'},
+      {dayNum:1,name:'STRENGTH A',muscles:'Heavy full body · Monday',subtitle:'~60 min · 2 RIR',type:'train',exercises:[
+        {libId:'power-clean',name:'Power Clean',targetSets:5,targetReps:'3',primary:true,tag:'PRIMARY'},
+        {libId:'squat',name:'Back Squat',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
+        {libId:'flat-bench',name:'Bench Press',targetSets:4,targetReps:'4-6',primary:true,tag:'PRIMARY'},
+        {libId:'x-weighted-pull-up',name:'Weighted Pull-Ups',targetSets:4,targetReps:'5-8'},
+        {libId:'rdl',name:'Romanian Deadlift',targetSets:3,targetReps:'6-8'},
+        {libId:'gr-neck',name:'Neck 4-Way (band/plate)',targetSets:2,targetReps:'15'},
         {libId:'gr-farmer',name:"Farmer's walk",targetSets:3,targetReps:'30m'}]},
-      {dayNum:2,name:'STYRKE B',muscles:'Overkropp + grep · fredag',subtitle:'~60 min · muskelvekst',type:'train',exercises:[
-        {libId:'inc-db',name:'Skrå benk, manualer',targetSets:3,targetReps:'8-12',primary:true,tag:'PRIMARY'},
-        {libId:'row-chest-supported',name:'Brystsupportert roing',targetSets:4,targetReps:'8-12',primary:true,tag:'PRIMARY'},
+      {dayNum:2,name:'STRENGTH B',muscles:'Upper body + grip · Friday',subtitle:'~60 min · hypertrophy',type:'train',exercises:[
+        {libId:'inc-db',name:'Incline DB Press',targetSets:3,targetReps:'8-12',primary:true,tag:'PRIMARY'},
+        {libId:'row-chest-supported',name:'Chest-Supported Row',targetSets:4,targetReps:'8-12',primary:true,tag:'PRIMARY'},
         {libId:'dips',name:'Dips',targetSets:3,targetReps:'8-12'},
-        {libId:'lat-pulldown',name:'Nedtrekk',targetSets:3,targetReps:'10-12'},
-        {libId:'hammer',name:'Hammercurl',targetSets:3,targetReps:'10-12'},
-        {libId:'x-towel-hang',name:'Håndkle-hang',targetSets:3,targetReps:'max'},
+        {libId:'lat-pulldown',name:'Lat Pulldown',targetSets:3,targetReps:'10-12'},
+        {libId:'hammer',name:'Hammer Curl',targetSets:3,targetReps:'10-12'},
+        {libId:'x-towel-hang',name:'Towel Hang',targetSets:3,targetReps:'max'},
         {libId:'shrug-db',name:'Shrugs',targetSets:3,targetReps:'12'},
         {libId:'pallof-press',name:'Pallof press',targetSets:3,targetReps:'12/side'}]},
-      {dayNum:3,name:'STYRKE C',muscles:'Underkropp + eksplosiv · lørdag',subtitle:'~60 min · full hvile på hopp',type:'train',exercises:[
-        {libId:'gr-box-jump',name:'Boks- eller lengdehopp',targetSets:4,targetReps:'3',primary:true,tag:'PRIMARY'},
-        {libId:'dl',name:'Markløft',targetSets:4,targetReps:'3-5',primary:true,tag:'PRIMARY'},
-        {libId:'leg-press',name:'Beinpress',targetSets:3,targetReps:'10-12'},
-        {libId:'bulgarian',name:'Bulgarsk utfall',targetSets:3,targetReps:'8-10'},
+      {dayNum:3,name:'STRENGTH C',muscles:'Lower body + explosive · Saturday',subtitle:'~60 min · full rest between jumps',type:'train',exercises:[
+        {libId:'gr-box-jump',name:'Box / Broad Jump',targetSets:4,targetReps:'3',primary:true,tag:'PRIMARY'},
+        {libId:'dl',name:'Deadlift',targetSets:4,targetReps:'3-5',primary:true,tag:'PRIMARY'},
+        {libId:'leg-press',name:'Leg Press',targetSets:3,targetReps:'10-12'},
+        {libId:'bulgarian',name:'Bulgarian Split Squat',targetSets:3,targetReps:'8-10'},
         {libId:'hip-thrust',name:'Hip thrust',targetSets:3,targetReps:'8-12'},
-        {libId:'gr-sandbag-carry',name:'Sandsekk bjørneklem-bæring',targetSets:3,targetReps:'20m'},
-        {libId:'gr-mb-rot',name:'Medisinball rotasjonskast',targetSets:3,targetReps:'5/side'}]}
+        {libId:'gr-sandbag-carry',name:'Sandbag Bear Hug Carry',targetSets:3,targetReps:'20m'},
+        {libId:'gr-mb-rot',name:'Med Ball Rotational Throw',targetSets:3,targetReps:'5/side'}]}
     ]
   },
   {
@@ -6973,6 +6973,7 @@ if(new URLSearchParams(location.search).get('reset')==='DELETE'){
 }
 load();
 // One-time: move onto the wrestling plan (3-årsplan). History stays; a workout in progress is never interrupted.
+try{ if(!state.grEn1){ const M={"Frivending": "Power Clean", "Knebøy": "Back Squat", "Benk": "Bench Press", "Vektet pull-ups": "Weighted Pull-Ups", "Rumensk markløft": "Romanian Deadlift", "Nakke 4 veier": "Neck 4-Way (band/plate)", "Skrå benk, manualer": "Incline DB Press", "Brystsupportert roing": "Chest-Supported Row", "Nedtrekk": "Lat Pulldown", "Hammercurl": "Hammer Curl", "Håndkle-hang": "Towel Hang", "Boks- eller lengdehopp": "Box / Broad Jump", "Markløft": "Deadlift", "Beinpress": "Leg Press", "Bulgarsk utfall": "Bulgarian Split Squat", "Sandsekk bjørneklem-bæring": "Sandbag Bear Hug Carry", "Medisinball rotasjonskast": "Med Ball Rotational Throw", "STYRKE A": "STRENGTH A", "STYRKE B": "STRENGTH B", "STYRKE C": "STRENGTH C", "Tung helkropp · mandag": "Heavy full body · Monday", "Overkropp + grep · fredag": "Upper body + grip · Friday", "Underkropp + eksplosiv · lørdag": "Lower body + explosive · Saturday", "~60 min · 2 reps i reserve": "~60 min · 2 RIR", "~60 min · muskelvekst": "~60 min · hypertrophy", "~60 min · full hvile på hopp": "~60 min · full rest between jumps"}; const fix=d=>{ if(!d)return; ['name','muscles','subtitle'].forEach(f=>{ if(M[d[f]])d[f]=M[d[f]]; }); (d.exercises||[]).forEach(e=>{ if(e&&M[e.name])e.name=M[e.name]; }); }; const pr=state.programs&&state.programs['gr-bryting']; if(Array.isArray(pr))pr.forEach(fix); if(state.today)fix(state.today); state.grEn1=1; try{save()}catch(e){} } }catch(e){}
 try{ if(!state.grPlanOn && !(state.history||[]).some(h=>h&&h.partial)){ state.grPlanOn=1; state.activeProgramId='gr-bryting'; delete state.dayAnchor; loadDay(0); } }catch(e){}
 if(!state.introSeen&&state.history.length===0)document.getElementById('intro').classList.remove('hidden');
 else document.getElementById('intro').classList.add('hidden');

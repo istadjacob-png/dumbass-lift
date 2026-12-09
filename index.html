@@ -327,7 +327,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
     <label>Til<input id="be" type="time" step="300" required></label>
   </div>
   <div class="fld" role="group" aria-labelledby="bcl" id="bcw"><span id="bcl">Farge</span><div class="sw" id="bc"></div></div>
-  <div class="row" id="blw"><label>Økt fra treningsappen<select id="bl"></select></label><button type="button" id="bgo" style="flex:0 0 auto;align-self:end" class="pri">Åpne økt</button></div>
+  <div class="row" id="blw"><label>Økt fra treningsappen<select id="bl"></select></label><button type="button" id="bgo" style="flex:0 0 auto;align-self:end" class="pri">Open workout</button></div>
   <label>Sjekkliste <span class="note" style="font-weight:400">Én linje = ett punkt. Linje som slutter med kolon blir overskrift.</span><textarea id="bn" rows="5"></textarea></label>
   <label class="chk" id="brw"><input type="checkbox" id="brep"> Gjenta hver uke</label>
   <div class="fld" id="bscope"><span id="bscl">Fast blokk</span><div class="seg"><label><input type="radio" name="scope" value="one" checked> Bare denne gangen</label><label><input type="radio" name="scope" value="all"> Alle uker</label></div></div>
@@ -415,14 +415,14 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.5';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
 const DEF={title:'Oversikt',theme:'auto',bg:'#ffffff',ink:'#15171c',acc:'#3b6cff',font:'Manrope',hfont:'Archivo',style:'tint',radius:8,fill:20,bw:4,fs:13,showTime:true,start:6,end:24,hh:48,
  colors:['#3b6cff','#1fa26b','#ff7a1a','#e5484d','#8b5cf6','#f5b800','#0ea5b7','#6b7280'],
  cat:{bryt:'#e5484d',styrke:'#3b6cff',int:'#f5b800'}};
-const CATS={bryt:'Bryting',styrke:'Styrke',int:'Intervaller'};
+const CATS={bryt:'Bryting',styrke:'Strength',int:'Intervals'};
 const SUBJ=[['Treningslære 1','#6366f1'],['Breddeidrett 2','#16a34a'],['Matematikk 2P','#a855f7'],['Treningsledelse 1','#ea580c'],['Samfunnskunnskap','#ca8a04'],['Idrett og Samfunn','#0ea5b7'],['Historie','#92400e'],['Aktivitetslære','#65a30d'],['Geografi','#0f766e'],['Norsk','#be123c'],['Spansk','#db2777']];
 const STATUS=['Ikke startet','Jobber med','Levert'];
 const FONTS=['Manrope','Inter','Nunito','Space Grotesk','IBM Plex Sans','Archivo','Fraunces','DM Serif Display'];
@@ -451,24 +451,24 @@ const TRAIN_DAYS=[0,2,4,5,6];
 function trainRecs(){const r=[];
  [1,3].forEach(wd=>r.push({id:'tr-bryt-'+wd,wd,t:'Brytetrening',k:'bryt',s:1120,e:1290,on:true}));
  TRAIN_DAYS.forEach(wd=>{const we=wd>=5;
-  r.push({id:'tr-styrke-'+wd,wd,t:'Styrketrening',k:'styrke',s:we?660:960,e:we?750:1050,on:true});
-  r.push({id:'tr-int-'+wd,wd,t:'Intervaller',k:'int',s:we?750:1050,e:we?780:1080,on:false});
-  r.push({id:'tr-xbryt-'+wd,wd,t:'Ekstra brytetrening',k:'bryt',s:we?780:1120,e:we?870:1230,on:false})});
+  r.push({id:'tr-styrke-'+wd,wd,t:'Strength training',k:'styrke',s:we?660:960,e:we?750:1050,on:true});
+  r.push({id:'tr-int-'+wd,wd,t:'Intervals',k:'int',s:we?750:1050,e:we?780:1080,on:false});
+  r.push({id:'tr-xbryt-'+wd,wd,t:'Extra wrestling',k:'bryt',s:we?780:1120,e:we?870:1230,on:false})});
  return r}
-const TR_KINDS=[['styrke','Styrke'],['int','Intervaller'],['xbryt','Ekstra bryting']];
+const TR_KINDS=[['styrke','Strength'],['int','Intervals'],['xbryt','Extra wrestling']];
 
 
 /* ---------- 3-årsplan: gresk-romersk bryting (2026–2029) ---------- */
 const GR={
- A:"Frivending 5×3 (eksplosivt, først) · Knebøy 4×4–6 · Benk 4×4–6 · Vektet pull-ups 4×5–8 · Rumensk markløft 3×6–8 · Nakke 4 veier 2×15 · Farmer's walk 3×30 m",
- B:"Skrå benk manualer 3×8–12 · Brystsupportert roing 4×8–12 · Dips 3×8–12 · Nedtrekk 3×10–12 · Hammercurl 3×10–12 · Håndkle-hang 3×maks · Shrugs 3×12 · Pallof press 3×12/side",
- C:"Boks-/lengdehopp 4×3 · Markløft 4×3–5 · Beinpress 3×10–12 · Bulgarsk utfall 3×8–10/side · Hip thrust 3×8–12 · Sandsekk bjørneklem-bæring 3×20 m · Medisinball rotasjonskast 3×5/side",
- solo:"Maks 7/10, bryting i morgen. Oppvarming 10 · teknikk 20 · kampintervaller 37 s/14 s 12–15 · styrke 10–15 · nedtrapping 5. Kopier prompten fra Oversikt.",
+ A:"Power clean 5×3 (eksplosivt, først) · Back squat 4×4–6 · Bench press 4×4–6 · Weighted pull-ups 4×5–8 · Romanian deadlift 3×6–8 · 4-way neck 2×15 · Farmer's walk 3×30 m",
+ B:"Incline dumbbell press 3×8–12 · Chest-supported row 4×8–12 · Dips 3×8–12 · Lat pulldown 3×10–12 · Hammer curl 3×10–12 · Towel hang 3×max · Shrugs 3×12 · Pallof press 3×12/side",
+ C:"Box jump / broad jump 4×3 · Deadlift 4×3–5 · Leg press 3×10–12 · Bulgarian split squat 3×8–10/side · Hip thrust 3×8–12 · Sandbag bear hug carry 3×20 m · Med ball rotational throw 3×5/side",
+ solo:"Maks 7/10 (RPE 7), bryting i morgen. Warm-up 10 · technique 20 · match intervals 37 s/14 s 12–15 · strength 10–15 · cool-down 5. Kopier prompten fra Oversikt.",
  goals:['2027: Medalje i junior-NM + første internasjonale turnering','2028: Junior-NM-gull, senior-NM-medalje, uttak til junior-EM','2029: Medalje i junior-EM og U20-VM'],
  phases:[{to:'2027-12-31',p:'Des 2026–des 2027',f:'Teknikk, grunnposisjoner, mye sparring',m:'5–6',k:'Norske stevner, junior-NM'},
   {to:'2028-12-31',p:'2028',f:'Kampvolum, taktikk, treningsleirer i utlandet',m:'6–8',k:'Nordisk, internasjonale turneringer, senior-NM'},
   {to:'2099-12-31',p:'2029',f:'Toppe formen mot målmesterskap',m:'6–8',k:'Junior-EM, U20-VM'}],
- tests:['Knebøy 1RM (kg)','Benk 1RM (kg)','Pull-ups maks (reps)','Gripstyrke (kg)','Svikthopp (cm)','3000 m (min:s)','Kamper brytt/vunnet'],
+ tests:['Squat 1RM (kg)','Bench 1RM (kg)','Pull-ups max (reps)','Grip strength (kg)','Countermovement jump (cm)','3000 m (min:s)','Matches wrestled/won'],
  prompt:`Du er en erfaren trener i gresk-romersk bryting og styrke/kondisjon. Lag én solo-økt for meg i dag.
 
 Om meg: 17 år, 85 kg, gresk-romersk (87 kg-klassen). Bryter i Ski tirsdag og torsdag 18:40–21:30. Styrke mandag, fredag og lørdag. Mål: bedre teknikk, bryteform, brytestyrke og muskelmasse.
@@ -495,53 +495,83 @@ GR.periods=(()=>{const o=[];for(let y=2026,m=11;y<2029||(y===2029&&m<=5);m+=3){i
 function applyGrPlan(s){const R=id=>s.rec.find(r=>r.id===id),set=(id,o)=>{const r=R(id);if(r)Object.assign(r,o)};
  [1,3].forEach(wd=>set('tr-bryt-'+wd,{t:'Bryting, Ski',s:1120,e:1290,on:true}));
  const len=(id,m)=>{const r=R(id);return r?{s:r.s,e:r.s+m}:{}};
- set('tr-styrke-0',{t:'Styrke A: tung helkropp',n:GR.A,on:true,...len('tr-styrke-0',60)});
+ set('tr-styrke-0',{t:'Strength A: heavy full body',n:GR.A,on:true,...len('tr-styrke-0',60)});
  set('tr-styrke-2',{on:false});
- set('tr-int-2',{t:'Solo-økt: teknikk + intervaller',n:GR.solo,on:true,s:1020,e:1080});
- set('tr-styrke-4',{t:'Styrke B: overkropp + grep',n:GR.B,on:true,...len('tr-styrke-4',60)});
- set('tr-styrke-5',{t:'Styrke C: underkropp + eksplosiv',n:GR.C,on:true,...len('tr-styrke-5',60)});
+ set('tr-int-2',{t:'Solo session: technique + intervals',n:GR.solo,on:true,s:1020,e:1080});
+ set('tr-styrke-4',{t:'Strength B: upper body + grip',n:GR.B,on:true,...len('tr-styrke-4',60)});
+ set('tr-styrke-5',{t:'Strength C: lower body + explosive',n:GR.C,on:true,...len('tr-styrke-5',60)});
  set('tr-styrke-6',{on:false});
  GR.goals.forEach(t=>{if(!s.goals.some(g=>g.t===t))s.goals.push({id:uid(),t,done:false})});
  s.tests=s.tests||{};if(s.tests['Benk 1RM (kg)|2026-12']==null)s.tests['Benk 1RM (kg)|2026-12']='120'}
 
 /* ---------- ukeplan 7.–15. des 2026: mål = karakterer, livsmestring, meditasjon, bryting ---------- */
 const PLAN={
- morgen:`Re opp sengen
-Glass vann
-Ansikt: rens → fuktighetskrem → solkrem [produkter kommer]
-Tannpuss 2 min
-Deodorant
-Hår [produkt kommer]
-Rene klær (lagt fram i går kveld)
-Speilsjekk: hår, hud, klær uten flekker`,
- medit:`Timer på 10 min, mobilen på flymodus
-Sitt rett, lukk øynene
-Pust rolig inn gjennom nesen, tell pust fra 1 til 10
-Når tankene vandrer: legg merke til det, start på 1 igjen
-Etterpå: bestem én ting du skal få til i dag`,
+ morgen:`Før du går ut av rommet · 3 min:
+Re opp sengen — Dyna rett, puta øverst. Tar 30 sek og rommet ser ryddig ut resten av dagen
+Drikk et stort glass vann — Kroppen er tørr etter natta. Fyll flaska til skolen samtidig
+Ansikt · 3 min:
+Skyll ansiktet med lunkent vann — Ikke varmt, det tørker ut huden
+Rens — En erte-stor klatt ansiktsrens i fuktige hender. Masser i 30 sek over hele ansiktet, også ved nesen og hårfestet. Skyll godt
+Tørk — Klapp tørt med et rent håndkle. Ikke gni
+Fuktighetskrem — To erter i håndflaten, fordel på kinn, panne, nese og hake. Vent 1 min
+Solkrem (SPF 30+) — Hele ansiktet og nakken, også om vinteren. Siste steg før du går ut
+Tenner og kropp · 4 min:
+Tannpuss 2 min — Elektrisk eller vanlig: 30 sek per kvadrant (oppe høyre, oppe venstre, nede høyre, nede venstre). Ikke skyll med vann etterpå, bare spytt
+Deodorant — På tørr hud under armene. Vent 30 sek før du tar på t-skjorta, så unngår du flekker
+Hår · 2 min:
+Fukt håret lett — Litt vann i hendene og gjennom håret, eller rett fra dusjen
+Hårprodukt — En liten klatt (halv ert) gnis varm mellom håndflatene. Jobb inn fra bakhodet og fremover, form til slutt med fingrene
+Klar til å gå · 2 min:
+Ta på klærne du la fram i går — Rene, ingen lukt. Er de krøllete: bytt
+Speilsjekk — Hår, tenner, ingen krem igjen ved nesen, ingen flekker på klærne
+Sjekk sekken — Lader, nøkler, busskort, matboks, flaske`,
+ medit:`Gjør klar · 1 min:
+Mobilen på flymodus — Sett timer på 10 min først, så flymodus
+Sitt godt — På stol eller sengekanten. Føttene i gulvet, rett rygg, hendene på lårene
+Meditasjon · 10 min:
+Lukk øynene og ta 3 dype pust — Inn gjennom nesen på 4, hold 2, ut gjennom munnen på 6
+Pust normalt og tell — Tell hver utpust: 1, 2, 3 … opp til 10. Start på 1 igjen
+Når tankene vandrer — Det skjer hele tida, og det er helt vanlig. Legg merke til det («tenker»), og start på 1 igjen. Det er selve treningen
+Kjenn kroppen de siste 2 min — Flytt oppmerksomheten fra hodet ned til føttene. Slapp av i kjeven og skuldrene
+Avslutt · 1 min:
+Åpne øynene rolig — Sitt 10 sek før du reiser deg
+Bestem én ting — Hva er den ene tingen du MÅ få gjort i dag? Si den høyt`,
  kveld:`Rydd rommet · 10 min:
-Klær i skittentøyet eller tilbake i skapet
-Pult og gulv tomt
-Søppel, flasker og tallerkener ut
-Gjør klar til i morgen:
-Pakk skolesekken (sjekk timeplanen) og treningsbagen
-Legg fram klær til i morgen
-Stell:
-Dusj hvis du har trent
-Ansikt: rens → fuktighetskrem [produkter kommer]
-Tannpuss 2 min + tanntråd
-Skjermen bort 22:45, lyset av 23:00`,
+Klær — Skitne i skittentøyskurven. Rene brettes eller henges i skapet. Ingenting på stolen
+Pult og gulv — Alt tilbake på plass. Gulvet skal være tomt, pulten bare PC og lampe
+Søppel ut — Flasker, papir, tallerkener og glass til kjøkkenet
+Gjør klar til i morgen · 5 min:
+Pakk skolesekken — Sjekk timeplanen i appen. PC + lader, bøker, penal, matboks, flaske
+Pakk treningsbagen — Hvis du trener i morgen: tøy, sko, håndkle, dusjsåpe, ekstra sokker
+Legg fram klær — Hele antrekket på stolen, inkludert sokker og undertøy
+Lad mobilen og PC-en — Mobilen lader utenfor senga, helst på pulten
+Stell · 8 min:
+Dusj hvis du har trent — Varmt vann, såpe på armhuler, bryst, rygg og føtter. Avslutt lunkent
+Rens ansiktet — Samme som om morgenen: lunkent vann, rens i 30 sek, skyll, klapp tørt
+Fuktighetskrem — To erter, hele ansiktet. Ingen solkrem om kvelden
+Tannpuss 2 min — 30 sek per kvadrant
+Tanntråd — Mellom alle tennene, en ny bit tråd for hver side av munnen
+Søvn:
+Skjermen bort 22:45 — Mobilen på lading, ikke i senga. Sett alarmen før du legger den bort
+Lyset av 23:00 — Kjølig rom, mørkt. 8–10 timer søvn er det viktigste for trening og skole`,
  lekser:`Regler:
 Mobilen i et annet rom
 25 min jobb, 5 min pause
 Forfalte oppgaver først, så nærmeste frist`,
- rydd:`Alt skittentøy til vask
-Skift sengetøy (annenhver uke)
-Tørk støv på pult og hyller
-Støvsug gulvet
-Tøm søppelet
-Pulten helt tom
-Luft rommet 10 min`,
+ rydd:`Klargjør · 2 min:
+Åpne vinduet — Luft mens du rydder
+Ta med en søppelpose og skittentøyskurven
+Rydd · 15 min:
+Alt skittentøy til vask — Sjekk under senga, på stolen og i treningsbagen
+Skift sengetøy (annenhver uke) — Dynetrekk, putevar og laken. Det gamle rett i vask
+Pulten helt tom — Papir sorteres: kast, eller legg i skolemappen
+Vask · 15 min:
+Tørk støv — Fuktig klut på pult, hyller, vinduskarm og lampe. Ovenfra og ned
+Støvsug — Hele gulvet, også under senga og langs veggene
+Tøm søppelet — Ny pose i
+Ferdig:
+Lukk vinduet etter 10 min
+Ta et bilde — Så ser du hvordan rommet skal se ut neste gang`,
  planlegg:`Sjekk Teams: Oppgaver → Kommende og Forfalt
 Les nye innlegg i fagkanalene (prøver og vurderinger)
 Legg nye frister inn i Skole-fanen
@@ -629,7 +659,7 @@ Koble temaene: hvordan endret svartedauden Norge?`};
 function applyJobb(s){const w0=key(mon(new Date())),tk=key(new Date()),R=id=>s.rec.find(r=>r.id===id),set=(id,o)=>{const r=R(id);if(r)Object.assign(r,o)};
  if(!R('pl-jobb-2'))s.rec.push({id:'pl-jobb-2',wd:2,t:'Jobb (Abox)',s:960,e:1380,c:2,n:PLAN.jobb,on:true,from:w0});
  set('tr-int-2',{on:false});
- set('tr-int-6',{t:'Solo-økt: teknikk + intervaller',n:GR.solo.replace('bryting i morgen','styrke i morgen'),s:600,e:660,on:true});
+ set('tr-int-6',{t:'Solo session: technique + intervals',n:GR.solo.replace('bryting i morgen','styrke i morgen'),s:600,e:660,on:true});
  set('pl-kveld-2',{s:1395,e:1425});
  s.rec=s.rec.filter(r=>r.id!=='pl-lekser-2');
  if(!R('pl-lekser-4'))s.rec.push({id:'pl-lekser-4',wd:4,t:'Lekser',s:1110,e:1155,c:1,n:PLAN.lekser,auto:'lekser',on:true,from:w0});
@@ -712,6 +742,14 @@ Ta med TGK-bevis og legitimasjon`})});
  const fix=(src,t)=>{const x=s.todos.find(x=>x.src===src);if(x&&!x.done)x.t=t};
  fix('lap-skole','Lappen: book første kjøretime hos Fram (automat)');
  fix('lap-ledsager','Lappen: avtal faste kjøredager med pappa (man/lør/søn)')}
+const PLAN_OLD={"morgen": "Re opp sengen\nGlass vann\nAnsikt: rens → fuktighetskrem → solkrem [produkter kommer]\nTannpuss 2 min\nDeodorant\nHår [produkt kommer]\nRene klær (lagt fram i går kveld)\nSpeilsjekk: hår, hud, klær uten flekker", "medit": "Timer på 10 min, mobilen på flymodus\nSitt rett, lukk øynene\nPust rolig inn gjennom nesen, tell pust fra 1 til 10\nNår tankene vandrer: legg merke til det, start på 1 igjen\nEtterpå: bestem én ting du skal få til i dag", "kveld": "Rydd rommet · 10 min:\nKlær i skittentøyet eller tilbake i skapet\nPult og gulv tomt\nSøppel, flasker og tallerkener ut\nGjør klar til i morgen:\nPakk skolesekken (sjekk timeplanen) og treningsbagen\nLegg fram klær til i morgen\nStell:\nDusj hvis du har trent\nAnsikt: rens → fuktighetskrem [produkter kommer]\nTannpuss 2 min + tanntråd\nSkjermen bort 22:45, lyset av 23:00", "rydd": "Alt skittentøy til vask\nSkift sengetøy (annenhver uke)\nTørk støv på pult og hyller\nStøvsug gulvet\nTøm søppelet\nPulten helt tom\nLuft rommet 10 min"};
+const TERM_EN={"Styrke A: tung helkropp": "Strength A: heavy full body", "Styrke B: overkropp + grep": "Strength B: upper body + grip", "Styrke C: underkropp + eksplosiv": "Strength C: lower body + explosive", "Solo-økt: teknikk + intervaller": "Solo session: technique + intervals", "Styrketrening": "Strength training", "Intervaller": "Intervals", "Ekstra brytetrening": "Extra wrestling", "Frivending 5×3 (eksplosivt, først) · Knebøy 4×4–6 · Benk 4×4–6 · Vektet pull-ups 4×5–8 · Rumensk markløft 3×6–8 · Nakke 4 veier 2×15 · Farmer's walk 3×30 m": "Power clean 5×3 (eksplosivt, først) · Back squat 4×4–6 · Bench press 4×4–6 · Weighted pull-ups 4×5–8 · Romanian deadlift 3×6–8 · 4-way neck 2×15 · Farmer's walk 3×30 m", "Skrå benk manualer 3×8–12 · Brystsupportert roing 4×8–12 · Dips 3×8–12 · Nedtrekk 3×10–12 · Hammercurl 3×10–12 · Håndkle-hang 3×maks · Shrugs 3×12 · Pallof press 3×12/side": "Incline dumbbell press 3×8–12 · Chest-supported row 4×8–12 · Dips 3×8–12 · Lat pulldown 3×10–12 · Hammer curl 3×10–12 · Towel hang 3×max · Shrugs 3×12 · Pallof press 3×12/side", "Boks-/lengdehopp 4×3 · Markløft 4×3–5 · Beinpress 3×10–12 · Bulgarsk utfall 3×8–10/side · Hip thrust 3×8–12 · Sandsekk bjørneklem-bæring 3×20 m · Medisinball rotasjonskast 3×5/side": "Box jump / broad jump 4×3 · Deadlift 4×3–5 · Leg press 3×10–12 · Bulgarian split squat 3×8–10/side · Hip thrust 3×8–12 · Sandbag bear hug carry 3×20 m · Med ball rotational throw 3×5/side", "Maks 7/10, bryting i morgen. Oppvarming 10 · teknikk 20 · kampintervaller 37 s/14 s 12–15 · styrke 10–15 · nedtrapping 5. Kopier prompten fra Oversikt.": "Maks 7/10 (RPE 7), bryting i morgen. Warm-up 10 · technique 20 · match intervals 37 s/14 s 12–15 · strength 10–15 · cool-down 5. Kopier prompten fra Oversikt."},TEST_EN={"Knebøy 1RM (kg)": "Squat 1RM (kg)", "Benk 1RM (kg)": "Bench 1RM (kg)", "Pull-ups maks (reps)": "Pull-ups max (reps)", "Gripstyrke (kg)": "Grip strength (kg)", "Svikthopp (cm)": "Countermovement jump (cm)", "Kamper brytt/vunnet": "Matches wrestled/won"};
+function trainEnglish(s){Object.keys(TERM_EN).forEach(k=>{if(/bryting i morgen/.test(k))TERM_EN[k.replace('bryting i morgen','styrke i morgen')]=TERM_EN[k].replace('bryting i morgen','styrke i morgen')});const tr=v=>TERM_EN[v]!=null?TERM_EN[v]:v;
+ s.rec.concat(s.blocks).forEach(b=>{if(b.t)b.t=tr(b.t);if(b.n)b.n=tr(b.n)});
+ const t2={};Object.keys(s.tests||{}).forEach(k=>{const [n,p]=k.split('|');t2[(TEST_EN[n]||n)+'|'+p]=s.tests[k]});s.tests=t2}
+function detailRoutines(s){const map={'pl-morgen-':'morgen','pl-medit-':'medit','pl-kveld-':'kveld','pl-rydd-':'rydd'};
+ s.rec.forEach(r=>{const p=Object.keys(map).find(x=>r.id.startsWith(x));if(!p)return;const k=map[p];if(!r.n||r.n===PLAN_OLD[k])r.n=PLAN[k]});
+ s.blocks.forEach(b=>{const k=Object.keys(PLAN_OLD).find(k=>b.n===PLAN_OLD[k]);if(k)b.n=PLAN[k]})}
 function workWeekend1(s){const tk=key(new Date());if(tk>'2026-12-13')return;
  const insts=k=>{const wd=wdOf(dt(k));return s.blocks.filter(b=>b.d===k).concat(s.rec.filter(r=>r.on!==false&&r.wd===wd&&!s.skip[r.id+'|'+k]&&!(r.from&&k<r.from)).map(r=>({...r,rec:r.id,d:k})))};
  const rout=b=>/^pl-(morgen|medit|kveld)-/.test(b.rec||'');
@@ -804,6 +842,8 @@ if(!st.mig.hist4){updHist(st);st.mig.hist4=1;Store.save()}
 if(!st.mig.lappen1){addLappen(st);st.mig.lappen1=1;Store.save()}
 if(!st.mig.kjor1){addKjoring(st);st.mig.kjor1=1;Store.save()}
 if(!st.mig.jobbhelg1){workWeekend1(st);st.mig.jobbhelg1=1;Store.save()}
+if(!st.mig.rutine2){detailRoutines(st);st.mig.rutine2=1;Store.save()}
+if(!st.mig.en1){trainEnglish(st);st.mig.en1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -945,8 +985,8 @@ function openBlock(b){edit={...b};$('bh').textContent=b.id?(b.rec?'Fast blokk':'
  document.querySelector('input[name=scope][value=one]').checked=true;
  $('bdel').style.display=$('bdup').style.display=b.id?'':'none';syncType();$('bov').classList.add('on');if(!mq.matches)setTimeout(()=>$('bt').focus(),30)}
 const closeB=()=>{$('bov').classList.remove('on');edit=null};
-$('bk').onchange=()=>{const k=$('bk').value,t=$('bt').value.trim(),names=[...Object.values(CATS),...st.subj.map(s=>s.n),'Styrketrening','Brytetrening'];
- if(!t||names.includes(t))$('bt').value=k?(k==='styrke'?'Styrketrening':k==='bryt'?'Brytetrening':catName(k)):t;syncType()};
+$('bk').onchange=()=>{const k=$('bk').value,t=$('bt').value.trim(),names=[...Object.values(CATS),...st.subj.map(s=>s.n),'Styrketrening','Strength training','Brytetrening'];
+ if(!t||names.includes(t))$('bt').value=k?(k==='styrke'?'Strength training':k==='bryt'?'Brytetrening':catName(k)):t;syncType()};
 $('bc').onclick=e=>{const b=e.target.closest('button');if(b){edit.c=+b.dataset.c;swatch(edit.c)}};
 $('bx').onclick=closeB;
 $('bov').onclick=e=>{if(e.target.id==='bov')closeB()};
@@ -1004,19 +1044,19 @@ const linkify=x=>esc(x).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_b
 const stepRow=(k,txt,on,sub)=>`<label class="st${on?' done':''}"><input type="checkbox" data-ck="${esc(k)}" ${on?'checked':''}><span>${txt}${sub?`<small>${sub}</small>`:''}</span></label>`;
 function lastTop(L,ex){for(let i=L.hist.length-1;i>=0;i--){const h=L.hist[i];if(!h||h.partial||!Array.isArray(h.exercises))continue;
  const e=h.exercises.find(e=>e.libId===ex.libId||e.name===ex.name);if(e&&e.topSet&&(parseFloat(e.topSet.kg)||parseFloat(e.topSet.reps)))return e.topSet}return null}
-function nextTarget(ex,t){if(!t)return 'Første gang: start lett, 2 reps i reserve';const kg=parseFloat(t.kg)||0,r=parseFloat(t.reps)||0,hi=parseFloat(String(ex.targetReps).split('-').pop())||0;
+function nextTarget(ex,t){if(!t)return 'First time: start light, 2 RIR';const kg=parseFloat(t.kg)||0,r=parseFloat(t.reps)||0,hi=parseFloat(String(ex.targetReps).split('-').pop())||0;
  const was=kg?`${String(kg).replace('.',',')} kg × ${r}`:`${r} reps`;
- if(!kg)return `Sist: ${was} → prøv ${r+1}`;
- return hi&&r>=hi?`Sist: ${was} → øk til ${String(kg+2.5).replace('.',',')} kg`:`Sist: ${was} → samme vekt, ett rep til`}
+ if(!kg)return `Last: ${was} → try ${r+1} reps`;
+ return hi&&r>=hi?`Last: ${was} → increase to ${String(kg+2.5).replace('.',',')} kg`:`Last: ${was} → same weight, +1 rep`}
 function noteDay(b){const ex=stepsOf(b).map((x,i)=>{const m=x.match(/^(.*?)\s+(\d+)\s*×\s*(.+?)(?:\s*\((.*)\))?$/);return m?{name:m[1],targetSets:m[2],targetReps:m[3],primary:i<3}:null}).filter(Boolean);
- return ex.length?{name:titleOf(b),subtitle:'2 reps i reserve',exercises:ex}:null}
+ return ex.length?{name:titleOf(b),subtitle:'2 RIR',exercises:ex}:null}
 function strengthHTML(b,L,idx){const day=(idx!=null&&L.sched[idx])||noteDay(b);if(!day||!Array.isArray(day.exercises)||!day.exercises.length)return '';
  const S=(i,t,sub)=>stepRow(ckey(b,'s'+i),t,!!st.chk[ckey(b,'s'+i)],sub);let i=0,h='';
- h+='<h3>Før økta</h3>'+S(i++,'Spis et måltid med karbo og protein 1–2 timer før')+S(i++,'Pakk: treningstøy, sko, vannflaske, håndkle')+S(i++,'Mobilen på «ikke forstyrr»');
- h+='<h3>Oppvarming · 10 min</h3>'+S(i++,'5 min sykkel eller roing til du er lett svett')+S(i++,'Nakke, hofter og skuldre: 10 rolige rotasjoner hver vei')+S(i++,`Oppvarmingssett på ${esc(day.exercises[0].name)}: 10 lett · 5 på 50 % · 3 på 70 % · 1 på 85 %`);
+ h+='<h3>Pre-workout</h3>'+S(i++,'Pre-workout meal: carbs + protein 1–2 timer før')+S(i++,'Pakk: treningstøy, sko, vannflaske, håndkle')+S(i++,'Mobilen på «ikke forstyrr»');
+ h+='<h3>Warm-up · 10 min</h3>'+S(i++,'5 min bike eller rower til du er lett svett')+S(i++,'Mobility: nakke, hofter og skuldre, 10 rolige rotasjoner hver vei')+S(i++,`Warm-up sets, ${esc(day.exercises[0].name)}: 10 light · 5 @ 50 % · 3 @ 70 % · 1 @ 85 %`);
  h+=`<h3>${esc(day.name)} · ${esc(day.subtitle||'')}</h3>`;
- day.exercises.forEach(ex=>{h+=S(i++,`<b>${esc(ex.name)}</b> · ${ex.targetSets} × ${esc(ex.targetReps)}`,`Pause ${ex.primary?'2–3 min':'90 sek'} · ${esc(nextTarget(ex,lastTop(L,ex)))}`)});
- h+='<h3>Etter</h3>'+S(i++,'Logg alle sett i treningsappen')+S(i++,'Proteinmåltid innen 2 timer (minst 40 g protein)')+S(i++,'Drikk 0,5 l vann')+S(i++,'Dusj og stell');
+ day.exercises.forEach(ex=>{h+=S(i++,`<b>${esc(ex.name)}</b> · ${ex.targetSets} × ${esc(ex.targetReps)}`,`Rest ${ex.primary?'2–3 min':'90 s'} · ${esc(nextTarget(ex,lastTop(L,ex)))}`)});
+ h+='<h3>Post-workout</h3>'+S(i++,'Logg alle sets i LIFT')+S(i++,'Post-workout meal innen 2 timer (minst 40 g protein)')+S(i++,'Drikk 0,5 l vann')+S(i++,'Dusj og stell');
  return h}
 function lekserHTML(b){const tk=key(new Date()),lim=key(add(new Date(),14));
  const open=st.tasks.filter(t=>t.st!==2&&(!t.d||t.d<=lim)).sort((a,c)=>(a.d||'9').localeCompare(c.d||'9'));
@@ -1029,10 +1069,10 @@ function renderDetail(){const b=det;if(!b)return;const c=colOf(b),d=dt(b.d),L=st
  if(b.k==='styrke'){const L2=liftData(),m=liftMap([b.d])[b.id]||{},idx=b.lift!=null?b.lift:m.idx;
   body=strengthHTML(b,L2,idx);if(m.done)body=`<p class="note">✓ Ferdig: ${esc(m.label||'')}</p>`+body}
  if(b.auto==='lekser')body+=lekserHTML(b);
- if(!body||b.k!=='styrke')body+=L.map((x,i)=>isHead(x)?`<h3>${linkify(x.slice(0,-1))}</h3>`:stepRow(ckey(b,i),linkify(x),!!st.chk[ckey(b,i)])).join('');
+ if(!body||b.k!=='styrke')body+=L.map((x,i)=>{if(isHead(x))return `<h3>${linkify(x.slice(0,-1))}</h3>`;const [t,...h]=x.split(' — ');return stepRow(ckey(b,i),linkify(t),!!st.chk[ckey(b,i)],h.length?linkify(h.join(' — ')):'')}).join('');
  if(b.auto==='kjor'){const f=KJOR.find(x=>b.d<x[0])||KJOR[KJOR.length-1];body+=`<h3>Fokus nå: ${esc(f[1])}</h3>`+f[2].split('\n').map((x,i)=>stepRow(ckey(b,'k'+i),esc(x),!!st.chk[ckey(b,'k'+i)])).join('')+'<h3>Etter</h3>'+stepRow(ckey(b,'ke'),'Skriv i kjøreloggen: hvor, hvor lenge, hva gikk bra, hva må øves',!!st.chk[ckey(b,'ke')])}
  const all=[...document.createRange().createContextualFragment(body).querySelectorAll('input[data-ck]')],dn=all.filter(x=>x.checked).length;
- const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start økta</button>':isStudy(b)?'<button type="button" class="pri" id="dclaude">Lær med Claude ↗</button>':'';
+ const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start workout</button>':isStudy(b)?'<button type="button" class="pri" id="dclaude">Lær med Claude ↗</button>':'';
  $('dmd').style.setProperty('--c',c);
  $('dmd').innerHTML=`<h2>${esc(titleOf(b))}</h2><p class="dsub">${DL[wdOf(d)]} ${d.getDate()}. ${MN[d.getMonth()]} · ${fm(b.s)}–${fm(b.e)} · ${b.e-b.s} min</p>`
   +(all.length?`<div class="dprog"><i style="width:${dn/all.length*100}%"></i></div>`:'')
@@ -1281,7 +1321,7 @@ function renderOverview(){const now=new Date(),tk=key(now),w0=mon(now),keys=[0,1
  const cur=today.find(b=>b.s<=nm&&b.e>nm&&!isRout(b))||today.find(b=>b.s>nm&&!isRout(b))||today.find(b=>b.e>nm);
  const dur=m=>m>=60?`${Math.floor(m/60)} t${m%60?' '+m%60+' min':''}`:`${m} min`;
  const actOf=b=>{const m=b.k==='styrke'?lm[b.id]:null;
-  if(m&&!m.done&&!m.miss)return `<button class="pri" data-open="${m.idx!=null?m.idx:''}">Åpne økt</button>`;
+  if(m&&!m.done&&!m.miss)return `<button class="pri" data-open="${m.idx!=null?m.idx:''}">Open workout</button>`;
   if(isStudy(b))return `<button class="pri" data-learn="${today.indexOf(b)}">Lær med Claude ↗</button>`;return ''};
  let hero='';
  if(cur){const now_=cur.s<=nm,pr=prog(cur),m=cur.k==='styrke'?lm[cur.id]:null;
@@ -1319,9 +1359,9 @@ function renderOverview(){const now=new Date(),tk=key(now),w0=mon(now),keys=[0,1
  <div class="ocol">
  <div class="card o3"><h2>Frister og prøver<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><ul id="odue">${due.length?due.slice(0,6).map(dueRow).join(''):'<li class="empty">Ingenting de neste to ukene. 👌</li>'}</ul></div>
  <div class="card o5"><h2>Trening denne uka<span class="sp"></span><button class="sm" data-goto="trening">Åpne</button></h2>
-  ${bar(Math.max(done,wkSessions),sb.length,st.cfg.cat.styrke,'Styrke')}
+  ${bar(Math.max(done,wkSessions),sb.length,st.cfg.cat.styrke,'Strength')}
   ${bar(brytDone,bryt.length,st.cfg.cat.bryt,'Bryting')}
-  ${ints.length?bar(intDone,ints.length,st.cfg.cat.int,'Intervaller'):''}</div>
+  ${ints.length?bar(intDone,ints.length,st.cfg.cat.int,'Intervals'):''}</div>
  ${pr.length?`<div class="card o3"><h2>Øving<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><ul id="oprac">${pr.slice(0,5).map(p=>{const s=subj(p.sub);return `<li class="trow" data-p="${p.id}"><input type="checkbox" class="ck" aria-label="Kan det"><span class="tt">${esc(p.t)}<small>${esc(s?s.n:'')}</small></span><button class="sm" data-plearn>Lær ↗</button></li>`}).join('')}</ul></div>`:''}
  <div class="card o6"><h2>Mål</h2><ul id="ogoals" class="gl">${st.goals.filter(g=>!g.done).map(g=>`<li data-g="${g.id}"><input type="checkbox" class="ck" aria-label="Nådd"><span>${esc(g.t)}</span></li>`).join('')}</ul>
   <details class="more"><summary>Endre mål</summary><ul>${st.goals.map(g=>`<li class="trow${g.done?' done':''}" data-g="${g.id}"><input type="checkbox" class="ck" ${g.done?'checked':''} aria-label="Nådd"><span class="tt">${esc(g.t)}</span><button class="x" data-gdel aria-label="Slett">×</button></li>`).join('')}</ul>
