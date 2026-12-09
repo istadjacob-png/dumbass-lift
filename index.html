@@ -296,7 +296,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
       <button class="pri" style="flex:0 0 auto">Øv med Claude ↗</button>
     </form>
     <div id="provl"></div>
-    <div class="pv" style="--c:#6366f1"><div><b>Muskler og skjelett</b><span>Treningslære · Lett, Medium eller Jacob-nivå</span></div><button type="button" id="quizb">Quiz</button><button type="button" class="pri" id="quizc">Øv med Claude ↗</button></div>
+    <div class="pv" style="--c:#6366f1"><div><b>Kroppens oppbygning og funksjon</b><span>Treningslære · fra Håvards «Sentrale figurer»</span></div><button type="button" id="quizb">Muskelquiz</button><button type="button" class="pri" id="quizc">Øv med Claude ↗</button><div class="htem" id="tltem"></div></div>
   </div>
   <div class="card">
     <h2>Øving</h2>
@@ -423,7 +423,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.9';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.10';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -1070,6 +1070,30 @@ const HIST_T=[
  ['Høymiddelalder','Høymiddelalderen: vekst og utvikling','Befolkningsvekst. Jordbruksutvikling (jordbruksrevolusjon, trelagsbruk). Byer og handel vokste (urbanisering, laug, handelsnettverk). Kongemakten styrket. Norges storhetstid, Norgesveldet.\nTenk over: Hvordan kunne økonomisk vekst utfordre føydalsamfunnet? Hvorfor var Norge en sterk aktør?'],
  ['Norsk middelalder','Norsk middelalder','Kongemakten etter vikingtiden. Borgerkrigstiden og striden om tronfølgen. Norgesveldet og ekspansjon. Kirke og konge (erkebispesetet). Norges svekkede posisjon i senmiddelalderen. Kalmarunionen (1397) og Margrete I.\nTenk over: Hvorfor var det konflikter om hvem som skulle være konge? Hvorfor var Kalmarunionen viktig?'],
  ['Svartedauden','Svartedauden (1347–1353)','Hva den var og hvilken bakterie. Hvordan pesten spredte seg, og hvordan handel og transport bidro. Hvorfor samfunnet var sårbart. Følger for befolkning, jordbruk, økonomi og makt (demografi, ødegårder, arbeidskraft). Hvorfor Norge ble svekket.\nTenk over: Hvorfor fikk bøndene som overlevde bedre kår? Hvordan påvirket befolkningsnedgangen kirken og kongemakten?']];
+const TL_T=[
+ ['Vev','Ulike typer vev i kroppen','Nervevev, epitelvev, beinvev, bruskvev, bindevev og muskelvev (skjelettmuskulatur, glatt muskulatur, hjertemuskulatur). Hvor finnes de, og hva er egenskapen til hver?'],
+ ['Skjelett + ledd','Skjelettet og leddene','Forfra: hodeskalle, kragebein, brystbein, ribbein, lårbein, kneskjell, leggbein, skinnebein, fotrotsbein, mellomfotsbein, tåbein. Bakfra: skulderblad, overarmsbein, virvelsøyle, albuebein, spolebein, håndrotsbein, mellomhåndsbein, fingerbein, hoftebein, korsbein, halebein, hælbein. Begreper: kuleledd, hengselledd, ekte og uekte ledd.'],
+ ['Kne + rygg','Kneleddet og ryggsøylen','Kneet: korsbånd, ytre og indre sideleddbånd, ytre og indre menisk, slimposer, kneskjell, sene fra den firehodete knestrekkeren. Ryggsøylen: 7 halsvirvler, 12 brystvirvler, 5 lendevirvler, korsbeinet, halebeinet. En lendevirvel: virvellegeme, virvelhull, tverrtagg, ryggtagg, leddflate, mellomvirvelskive, ryggmargsnerve.'],
+ ['Musklene','Musklene forfra og bakfra (norsk + latin)','Forfra: deltamuskelen (deltoideus), den store brystmuskelen (pectoralis major), den fremre sagmuskelen (serratus anterior), den ytre og indre skrå bukmuskelen (obliquus externus/internus), den rette bukmuskelen (rectus abdominis), tohodet armbøyer (biceps brachii), tarmbeinlendemuskelen (iliopsoas), den lange innoverføreren (adductor longus), lårfasciespenneren (tensor fasciae latae), skreddermuskelen (sartorius), den rette lårmuskelen (rectus femoris), ytre og indre brede lårmuskel (vastus lateralis/medialis), den fremre skinnebeinsmuskelen (tibialis anterior). Bakfra: kappemuskelen (trapezius), den store ryggstrekkeren (erector spinae), trehodet armstrekker (triceps), den store runde akselmuskelen (teres major), den brede ryggmuskelen (latissimus dorsi), den store setemuskelen (gluteus maximus), tohodet knebøyer (biceps femoris), den halvsenete lårmuskelen (semitendinosus), tohodet tykkleggsmuskel (gastrocnemius), flyndremuskelen (soleus). Kunne hva hver muskel gjør og en øvelse som trener den.'],
+ ['Muskelkontraksjon','Muskelkontraksjon og motorisk enhet','Muskelfiber, sarkomer, Z-linjer, aktin og myosin: ved kontraksjon glir aktin- og myosinfilamentene forbi hverandre. Motorisk enhet: motorisk forhornscelle i ryggmargen, motorisk nervefiber, motorisk endeplate, muskelfibrene den styrer.'],
+ ['Nervesystemet','Nervevev og nervesystemet','Nervecelle, dendritter, nervefiber, synapser, myelinskjede (signaler opptil 120 m/s), støtteceller (gliaceller). Sympatiske og parasympatiske nervesystem (aktivert/avslappet), autonome (automatisk) og somatiske (viljestyrt). Ryggmargsnerve, sensorisk og motorisk rot.'],
+ ['Respirasjon','Respirasjon: pusten','Nesehulen, munnhulen, luftrøret, bronkiene, lungene, alveoler, mellomgulvet. Hva skjer ved innånding og utånding. Diffusjon av O2 og CO2 mellom alveoler og blodårer.'],
+ ['Sirkulasjon + blod','Sirkulasjon og blodet','Det lille og det store kretsløpet. Hjertet: høyre og venstre forkammer og hovedkammer. Arterier, vener, kapillærer (de minste blodårene). Muskelvenepumpa og veneklaffer. Blod: røde blodceller, hvite blodceller, blodplater. Hemoglobin binder oksygen (oksyhemoglobin).'],
+ ['Energi (ATP)','Energiomsetning i cellene','Glukose + oksygen brytes ned i mitokondriene til ATP (energi), CO2, vann og varme. Hvorfor ATP er musklenes energi.'],
+ ['Koordinasjon','Koordinasjon, teknikk og taktikk','Koordinative egenskaper: balanse, rytme, øye-hånd- og øye-fot-koordinasjon, tilpasset kraftinnsats, reaksjonsevne, romorientering. Læringsstadier: grovkoordineringsstadiet, finkoordineringsstadiet, automatiseringsstadiet. Åpne og lukkede idretter.']];
+function tlClaude(i){const all=i==null,T=TL_T[i];
+ const q=`Du er privatlæreren min. Jeg går Vg2 idrettsfag og har prøve i Treningslære 1 om kroppens oppbygning og funksjon. Dette er fra lærerens presentasjon «Sentrale figurer». Forrige vurdering var en skriveøkt der boka var hjelpemiddel, så jeg må kunne forklare og bruke begrepene, ikke bare pugge.
+
+${all?'Temaer:\n'+TL_T.map((x,k)=>`${k+1}. ${x[1]}: ${x[2]}`).join('\n'):`Tema: ${T[1]}\n${T[2]}`}
+
+Kjør økta, ett steg om gangen, vent på svaret mitt:
+1. ${all?'Start med det første temaet. For hvert tema: ':''}LES: kort forklaring, maks 300 ord, enkel norsk, koble til trening og idrett.
+2. QUIZ: ett spørsmål om gangen. Bland «hva heter …», «hvor sitter …», «hva gjør …» og «forklar hvorfor …». Bommer jeg: forklar kort og spør igjen senere.
+3. SKRIV: gi meg en kort oppgave som på en skriveøkt (f.eks. «forklar hva som skjer i kroppen når …») og vurder svaret mitt.
+4. ${all?'Gå videre til neste tema når jeg sier det. ':''}SLUTT: de 3 tingene jeg kan dårligst.
+
+Korte svar, ingen innledning. Start nå.`;
+ return 'https://claude.ai/new?q='+encodeURIComponent(q)}
 const HIST_KRAV='I fagsamtalen (grupper på 4) skal jeg: gjøre rede for hendelser og utviklingstrekk, bruke fagbegreper, forklare årsaker og konsekvenser, se sammenhenger mellom politikk, religion, økonomi og samfunn, sammenligne og drøfte, og underbygge med konkrete eksempler. Ikke pugg: forklar med egne ord.';
 function histClaude(i){const all=i==null,T=HIST_T[i];
  const q=`Du er privatlæreren min. Jeg går Vg2 idrettsfag og har fagsamtale i historie fredag 11. desember. Dette er fra lærerens forberedelsesark.
@@ -1227,7 +1251,9 @@ $('qov').onclick=e=>{const t=e.target;if(t.id==='qov'||t.closest('[data-qx]')){$
  const op=t.closest('[data-opt]');if(op&&qz&&!qz.ans){const q=qz.list[qz.i];qz.ans=op.dataset.opt;if(qz.ans===q.ok)qz.ok++;else qz.miss.push(q);renderQuiz();return}
  if(t.closest('[data-qnext]')){qz.i++;qz.ans=null;renderQuiz()}};
 $('quizb').onclick=openQuiz;
-$('quizc').onclick=()=>openClaude(claudeURL('Treningslære 1','Muskler og skjelett: navn på norsk og latin, hvor de sitter og hva de gjør','Skjelettet: de viktigste knoklene\nMusklene: hvor de sitter, utspring/feste og funksjon (hvilken bevegelse)\nKobling til øvelser i styrketrening',30,null));
+$('quizc').onclick=()=>openClaude(tlClaude(null));
+$('tltem').innerHTML='<small>Eller ett tema om gangen:</small>'+TL_T.map((x,k)=>`<button class="sm" data-tlt="${k}">${k+1}. ${x[0]}</button>`).join('');
+$('tltem').onclick=e=>{const b=e.target.closest('[data-tlt]');if(b)openClaude(tlClaude(+b.dataset.tlt))};
 $('freef').onsubmit=e=>{e.preventDefault();const t=$('freet').value.trim();if(!t)return;const sb=subj($('frees').value);openClaude(claudeURL(sb?sb.n:'',t,'',0,null));$('freet').value=''};
 
 /* ---------- calendar interaction ---------- */
