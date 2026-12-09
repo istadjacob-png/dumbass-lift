@@ -415,7 +415,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.3';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -712,6 +712,22 @@ Ta med TGK-bevis og legitimasjon`})});
  const fix=(src,t)=>{const x=s.todos.find(x=>x.src===src);if(x&&!x.done)x.t=t};
  fix('lap-skole','Lappen: book første kjøretime hos Fram (automat)');
  fix('lap-ledsager','Lappen: avtal faste kjøredager med pappa (man/lør/søn)')}
+function workWeekend1(s){const tk=key(new Date());if(tk>'2026-12-13')return;
+ const insts=k=>{const wd=wdOf(dt(k));return s.blocks.filter(b=>b.d===k).concat(s.rec.filter(r=>r.on!==false&&r.wd===wd&&!s.skip[r.id+'|'+k]&&!(r.from&&k<r.from)).map(r=>({...r,rec:r.id,d:k})))};
+ const rout=b=>/^pl-(morgen|medit|kveld)-/.test(b.rec||'');
+ const move=(b,st_,len)=>{len=len||b.e-b.s;if(b.rec){s.skip[b.rec+'|'+b.d]=1;const{id,rec,wd,on,from,...rest}=b;s.blocks.push({...rest,id:uid(),d:b.d,s:st_,e:st_+len,from:b.rec})}else{b.s=st_;b.e=st_+len}};
+ const drop=b=>{if(b.rec)s.skip[b.rec+'|'+b.d]=1;else s.blocks=s.blocks.filter(x=>x!==b)};
+ // onsdag 9.: jobb til 22
+ if(tk<='2026-12-09'){const j=insts('2026-12-09').find(b=>b.rec==='pl-jobb-2');if(j)move(j,960,1320-960)}
+ const shifts=[['2026-12-12',600,1080],['2026-12-13',660,1200]];
+ shifts.forEach(([d,a,e])=>{if(d<tk||s.blocks.some(b=>b.d===d&&b.t==='Jobb (Abox)'))return;
+  insts(d).filter(b=>!rout(b)&&b.s<e+30&&b.e>a-30).forEach(b=>{const t=b.t||'';
+   if(d==='2026-12-12'&&(b.k==='styrke'))move(b,1110);              // styrke rett etter vakta, 18:30
+   else if(/^Matte 3\/4/.test(t))move(b,1200,60);                    // 20:00
+   else if(/^Matte 4\/4/.test(t))move(b,580,60);                     // søndag 09:40 før vakta
+   else if(/^Planlegg neste uke/.test(t))move(b,1230,15);            // 20:30
+   else drop(b)});
+  s.blocks.push({id:uid(),t:'Jobb (Abox)',d,s:a,e,c:2,n:PLAN.jobb})})}
 function addHist3(s){if(key(new Date())>'2026-12-11'||s.blocks.some(b=>b.t==='Historie: siste gjennomgang'))return;const h=subjFor('Historie',s.subj);
  s.blocks.push({id:uid(),t:'Historie: siste gjennomgang',d:'2026-12-11',s:435,e:455,c:3,...(h?{k:'fag:'+h.id}:{}),n:`Les stikkordarket ditt én gang (5 min)
 Si 3 setninger høyt om hvert tema uten å se
@@ -787,6 +803,7 @@ if(!st.mig.hist3){addHist3(st);st.mig.hist3=1;Store.save()}
 if(!st.mig.hist4){updHist(st);st.mig.hist4=1;Store.save()}
 if(!st.mig.lappen1){addLappen(st);st.mig.lappen1=1;Store.save()}
 if(!st.mig.kjor1){addKjoring(st);st.mig.kjor1=1;Store.save()}
+if(!st.mig.jobbhelg1){workWeekend1(st);st.mig.jobbhelg1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
