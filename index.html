@@ -128,6 +128,7 @@ label,.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight
 .steps label.st.done>span{color:var(--mut);text-decoration:line-through}
 .steps small{display:block;color:var(--mut);font-size:13px}
 .steps a{color:var(--acc);font-weight:600}
+.htem{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.htem small{flex:1 1 100%;color:var(--mut)}
 .pv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;margin-bottom:10px}.pv>div{flex:1 1 200px;min-width:0}.pv b{display:block;font-size:16px}.pv span{font-size:13px;color:var(--mut)}
 .qlv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:64px}.qlv b{font-size:17px}.qlv span{font-weight:400;font-size:14px;color:var(--mut)}.qlv em{font-style:normal;font-size:13px;color:var(--acc)}
 .qq{font-size:20px!important;line-height:1.3}
@@ -422,7 +423,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.8';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.9';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -1060,8 +1061,32 @@ ${oral?5:4}. SLUTT: de 3 tingene jeg kan dårligst + 5 stikkord jeg bør repeter
 Korte svar, ingen innledning. Start med steg 1 nå.`;
  return 'https://claude.ai/new?q='+encodeURIComponent(q)}
 const blockClaude=b=>{const s=studySub(b);return claudeURL(s?s.n:'',titleOf(b),b.n,b.e-b.s,null)};
+const HIST_T=[
+ ['Vikingtiden','Vikingferdene og samfunnet (ca. 793–1066)','Hvorfor de dro på handels- og plyndringstokter. Hvor de reiste og hva ferdene betydde. Skipsteknologi (langskip, knarr). Samfunnet: høvding, jarl, konge, frie bønder, treller. Tinget, ære og ætt. Sosialt hierarki.\nTenk over: Hvorfor kunne vikingene påvirke så store deler av Europa? Både handelsfolk og plyndrere? Hvordan var makt og sosiale forskjeller fordelt?'],
+ ['Kristning','Religion, kristning og rikssamling','Norrøn religion vs. kristendom (polyteisme/monoteisme, blot). Hvordan kristendommen kom til Norge, misjon. Kongenes rolle (Olav Tryggvason, Olav Haraldsson). Hvordan kristningen styrket kongemakten. Rikssamlingen og Harald Hårfagre. Begreper: kongemakt, sentralisering, legitimitet.\nTenk over: Var kristningen først og fremst en religiøs eller politisk prosess? Hvordan bidro den til en sterkere norsk stat?'],
+ ['Romas fall','Romerrikets fall og overgangen til middelalderen','Hva skjedde da Vestromerriket falt i 476, og hvorfor. Folkevandringene. Europa delt i mindre kongedømmer. Romersk kultur og kristendom levde videre. Østromerriket/Bysants, antikken.\nTenk over: Hvorfor er middelalderen både et brudd med og en videreføring av antikken?'],
+ ['Føydalisme','Føydalisme og middelaldersamfunnet','Makt og rikdom knyttet til jord. Konge, adel og bønder. Lensvesenet (lensherre, vasall, len). Stendersamfunnet, geistlighet. Frie bønder vs. livegne.\nTenk over: Hvorfor var jord så viktig? Hvorfor hadde kongen ofte begrenset kontroll over riket sitt?'],
+ ['Kirken + korstog','Kirken og korstogene','Hvorfor kirken fikk så stor politisk, økonomisk og religiøs makt (tiende, klostre, biskop/erkebiskop). Kirken i hverdagen og verdensbildet. Paven mot konger/keisere, ekskommunikasjon. Hva korstogene var, hvorfor de ble gjennomført, konsekvenser og kulturutveksling med Midtøsten (Jerusalem).\nTenk over: Var korstogene religiøse eller politiske konflikter?'],
+ ['Høymiddelalder','Høymiddelalderen: vekst og utvikling','Befolkningsvekst. Jordbruksutvikling (jordbruksrevolusjon, trelagsbruk). Byer og handel vokste (urbanisering, laug, handelsnettverk). Kongemakten styrket. Norges storhetstid, Norgesveldet.\nTenk over: Hvordan kunne økonomisk vekst utfordre føydalsamfunnet? Hvorfor var Norge en sterk aktør?'],
+ ['Norsk middelalder','Norsk middelalder','Kongemakten etter vikingtiden. Borgerkrigstiden og striden om tronfølgen. Norgesveldet og ekspansjon. Kirke og konge (erkebispesetet). Norges svekkede posisjon i senmiddelalderen. Kalmarunionen (1397) og Margrete I.\nTenk over: Hvorfor var det konflikter om hvem som skulle være konge? Hvorfor var Kalmarunionen viktig?'],
+ ['Svartedauden','Svartedauden (1347–1353)','Hva den var og hvilken bakterie. Hvordan pesten spredte seg, og hvordan handel og transport bidro. Hvorfor samfunnet var sårbart. Følger for befolkning, jordbruk, økonomi og makt (demografi, ødegårder, arbeidskraft). Hvorfor Norge ble svekket.\nTenk over: Hvorfor fikk bøndene som overlevde bedre kår? Hvordan påvirket befolkningsnedgangen kirken og kongemakten?']];
+const HIST_KRAV='I fagsamtalen (grupper på 4) skal jeg: gjøre rede for hendelser og utviklingstrekk, bruke fagbegreper, forklare årsaker og konsekvenser, se sammenhenger mellom politikk, religion, økonomi og samfunn, sammenligne og drøfte, og underbygge med konkrete eksempler. Ikke pugg: forklar med egne ord.';
+function histClaude(i){const all=i==null,T=HIST_T[i];
+ const q=`Du er privatlæreren min. Jeg går Vg2 idrettsfag og har fagsamtale i historie fredag 11. desember. Dette er fra lærerens forberedelsesark.
+${HIST_KRAV}
+
+${all?'Temaer:\n'+HIST_T.map((x,k)=>`${k+1}. ${x[1]}: ${x[2].split('\n')[0]}`).join('\n'):`Tema: ${T[1]}\n${T[2]}`}
+
+Kjør økta, ett steg om gangen, vent på svaret mitt:
+1. ${all?'Start med det første temaet. For hvert tema: ':''}LES: kort tekst, maks 300 ord, enkel norsk, med årstall, begreper og årsak → følge.
+2. FORKLAR: be meg forklare med egne ord. Si kort hva som var bra og hva som manglet.
+3. FAGSAMTALE: still «tenk over»-spørsmål som læreren ville gjort, og følg opp med «hvorfor?» og «kan du gi et eksempel?». Vurder svaret mitt.
+4. ${all?'Gå videre til neste tema når jeg sier det. ':''}SLUTT: de 3 tingene jeg kan dårligst.
+
+Korte svar, ingen innledning. Start nå.`;
+ return 'https://claude.ai/new?q='+encodeURIComponent(q)}
 const isTestT=t=>t.type==='prove'||/prøve|fagsamtale|\btest\b/i.test(t.t);
-const taskClaude=t=>{const s=subj(t.sub);return isTestT(t)?claudeURL(s?s.n:'',t.t,'',0,t.d?dueText(t):null):claudeInnURL(s?s.n:'',t.t,t.d?dueText(t):null)};
+const taskClaude=t=>{const s=subj(t.sub);if(t.src==='hist-prove-des26')return histClaude(null);return isTestT(t)?claudeURL(s?s.n:'',t.t,'',0,t.d?dueText(t):null):claudeInnURL(s?s.n:'',t.t,t.d?dueText(t):null)};
 const openClaude=u=>window.open(u,'_blank','noopener');
 
 /* ---------- block detail: tap a block → exactly what to do ---------- */
@@ -1313,7 +1338,7 @@ function renderSkole(){
  const isTest=t=>t.type==='prove'||/prøve|fagsamtale|\btest\b/i.test(t.t),tk0=key(new Date());
  const pv=st.tasks.filter(t=>t.st!==2&&isTest(t)&&(!t.d||t.d>=tk0)).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
  $('provl').innerHTML=pv.map(t=>{const sb=subj(t.sub),n=t.d?dayDiff(tk0,t.d):null;
-  return `<div class="pv" style="--c:${sb?sb.c:'#6b7280'}"><div><b>${esc(t.t)}</b><span>${esc(sb?sb.n:'')} · ${esc(dueText(t))}${n!=null?` · ${n===0?'i dag':n===1?'i morgen':'om '+n+' dager'}`:''}</span></div><button class="pri" data-plearnt="${t.id}">Øv med Claude ↗</button></div>`}).join('');
+  return `<div class="pv" style="--c:${sb?sb.c:'#6b7280'}"><div><b>${esc(t.t)}</b><span>${esc(sb?sb.n:'')} · ${esc(dueText(t))}${n!=null?` · ${n===0?'i dag':n===1?'i morgen':'om '+n+' dager'}`:''}</span></div><button class="pri" data-plearnt="${t.id}">Øv med Claude ↗</button>${t.src==='hist-prove-des26'?`<div class="htem"><small>Eller ett tema om gangen:</small>${HIST_T.map((x,k)=>`<button class="sm" data-htema="${k}">${k+1}. ${x[0]}</button>`).join('')}</div>`:''}</div>`}).join('');
  $('slegend').innerHTML=st.subj.map(s=>`<span class="pill" style="--c:${s.c}">${esc(s.n)}</span>`).join('');
  const L=st.rec.filter(r=>r.k&&r.k.startsWith('fag:'));
  const show=[0,1,2,3,4].concat([5,6].filter(w=>L.some(r=>r.wd===w)));
@@ -1329,7 +1354,7 @@ function onPracClick(e){const li=e.target.closest('[data-p]');if(!li)return;cons
  else if(e.target.hasAttribute('data-plearn')){const s=subj(p.sub);openClaude(claudeURL(s?s.n:'',p.t,'',0,null))}
  else if(e.target.hasAttribute('data-pplan')){wk=mon(new Date());openBlock({d:key(planDay()),s:1020,e:1065,k:'fag:'+p.sub,t:'Øv: '+p.t,prac:p.id})}}
 $('plist').onclick=onPracClick;
-$('provl').onclick=e=>{const b=e.target.closest('[data-plearnt]');if(!b)return;const t=st.tasks.find(x=>x.id===b.dataset.plearnt);if(t)openClaude(taskClaude(t))};
+$('provl').onclick=e=>{const h=e.target.closest('[data-htema]');if(h){openClaude(histClaude(+h.dataset.htema));return}const b=e.target.closest('[data-plearnt]');if(!b)return;const t=st.tasks.find(x=>x.id===b.dataset.plearnt);if(t)openClaude(taskClaude(t))};
 $('subjedit').onclick=()=>{fillSet();$('sov').classList.add('on');setTimeout(()=>$('subjsec').scrollIntoView({block:'start'}),50)};
 /* lessons (timetable) */
 let les=null;
