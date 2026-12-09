@@ -402,7 +402,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-08.6';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -942,6 +942,28 @@ $('bdel').onclick=()=>{snap();
  save();closeB();renderAll()};
 $('bdup').onclick=()=>{const o=findB(edit.id);if(!o)return;const len=o.e-o.s,s=Math.min(o.e,S1-len);snap();const{rec,wd,on,from,...rest}=o;const n={...rest,id:uid(),d:o.d,s,e:s+len};st.blocks.push(n);save();renderAll();openBlock({...n})};
 
+/* ---------- lær med Claude: én lenke → ferdig læringsøkt ---------- */
+function studySub(b){if(b.k&&b.k.startsWith('fag:'))return subj(b.k.slice(4));const t=norm(b.t||'');return st.subj.find(x=>t.startsWith(norm(x.n).split(' ')[0]))||null}
+const isStudy=b=>!b.rec&&b.k!=='styrke'&&b.auto!=='lekser'&&b.auto!=='kjor'&&!!studySub(b);
+function claudeURL(fag,topic,notes,mins,when){
+ const oral=/muntlig|fagsamtale|presentasjon/i.test(topic+notes);
+ let n=String(notes||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^(sjekk teams|les forberedelsesarket|avslutt:?$)/i.test(x)).join('\n');if(n.length>900)n=n.slice(0,900)+'…';
+ const q=`Du er privatlæreren min. Jeg går Vg2 idrettsfag og skal lære dette så effektivt som mulig${mins?` på ${mins} min`:''}.
+Fag: ${fag}
+Tema: ${topic}${when?`\nPrøve/frist: ${when}`:''}${n?`\nStikkord fra planen min:\n${n}`:''}
+
+Kjør økta slik, ett steg om gangen. Vent på svaret mitt før du går videre:
+1. LES (5 min): en kort tekst, maks 350 ord, enkel norsk. Få med de viktigste begrepene, årstallene og årsak → følge.
+2. FORKLAR: be meg forklare det med egne ord uten å se. Si kort hva som var riktig og hva som manglet.
+3. QUIZ: ett spørsmål om gangen, bland fakta og «hvorfor»-spørsmål. Bommer jeg: forklar kort og spør om det samme igjen senere.${oral?'\n4. MUNTLIG: gi meg drøftingsspørsmål som i en fagsamtale, og vurder svaret mitt slik læreren ville gjort.':''}
+${oral?5:4}. SLUTT: de 3 tingene jeg kan dårligst + 5 stikkord jeg bør repetere i morgen.
+
+Korte svar, ingen innledning. Start med steg 1 nå.`;
+ return 'https://claude.ai/new?q='+encodeURIComponent(q)}
+const blockClaude=b=>{const s=studySub(b);return claudeURL(s?s.n:'',titleOf(b),b.n,b.e-b.s,null)};
+const taskClaude=t=>{const s=subj(t.sub);return claudeURL(s?s.n:'',t.t,'',0,t.d?dueText(t):null)};
+const openClaude=u=>window.open(u,'_blank','noopener');
+
 /* ---------- block detail: tap a block → exactly what to do ---------- */
 function stepsOf(b){const n=String(b.n||'').trim();if(!n)return[];let L=n.split('\n').map(x=>x.trim()).filter(Boolean);
  if(L.length===1&&L[0].includes(' · '))L=L[0].split(' · ').map(x=>x.trim());return L}
@@ -980,7 +1002,7 @@ function renderDetail(){const b=det;if(!b)return;const c=colOf(b),d=dt(b.d),L=st
  if(!body||b.k!=='styrke')body+=L.map((x,i)=>isHead(x)?`<h3>${linkify(x.slice(0,-1))}</h3>`:stepRow(ckey(b,i),linkify(x),!!st.chk[ckey(b,i)])).join('');
  if(b.auto==='kjor'){const f=KJOR.find(x=>b.d<x[0])||KJOR[KJOR.length-1];body+=`<h3>Fokus nå: ${esc(f[1])}</h3>`+f[2].split('\n').map((x,i)=>stepRow(ckey(b,'k'+i),esc(x),!!st.chk[ckey(b,'k'+i)])).join('')+'<h3>Etter</h3>'+stepRow(ckey(b,'ke'),'Skriv i kjøreloggen: hvor, hvor lenge, hva gikk bra, hva må øves',!!st.chk[ckey(b,'ke')])}
  const all=[...document.createRange().createContextualFragment(body).querySelectorAll('input[data-ck]')],dn=all.filter(x=>x.checked).length;
- const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start økta</button>':'';
+ const liftBtn=b.k==='styrke'?'<button type="button" class="pri" id="dlift">Start økta</button>':isStudy(b)?'<button type="button" class="pri" id="dclaude">Lær med Claude ↗</button>':'';
  $('dmd').style.setProperty('--c',c);
  $('dmd').innerHTML=`<h2>${esc(titleOf(b))}</h2><p class="dsub">${DL[wdOf(d)]} ${d.getDate()}. ${MN[d.getMonth()]} · ${fm(b.s)}–${fm(b.e)} · ${b.e-b.s} min</p>`
   +(all.length?`<div class="dprog"><i style="width:${dn/all.length*100}%"></i></div>`:'')
@@ -989,6 +1011,7 @@ function renderDetail(){const b=det;if(!b)return;const c=colOf(b),d=dt(b.d),L=st
 const closeD=()=>{$('dov').classList.remove('on');det=null};
 $('dov').onclick=e=>{if(e.target.id==='dov'||e.target.id==='dclose'){closeD();return}
  if(e.target.id==='dedit'){const b=det;closeD();openBlock(b);return}
+ if(e.target.id==='dclaude'){openClaude(blockClaude(det));return}
  if(e.target.id==='dlift'){const b=det,m=liftMap([b.d])[b.id]||{};closeD();openLift(b.lift!=null?b.lift:m.idx!=null?m.idx:null);return}
  const ck=e.target.closest('input[data-ck]');if(ck){if(ck.checked)st.chk[ck.dataset.ck]=1;else delete st.chk[ck.dataset.ck];save();renderDetail();renderAll();return}
  const tk=e.target.closest('input[data-task]');if(tk){const t=st.tasks.find(x=>x.id===tk.dataset.task);if(t){snap();t.st=2;save();renderDetail();renderAll();toast('Markert som ferdig')}}};
@@ -1174,8 +1197,9 @@ $('trreset').onclick=()=>{snap();const def=trainRecs();st.rec=st.rec.filter(r=>!
 /* ---------- skole ---------- */
 const subjOpts=sel=>st.subj.map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.n)}</option>`).join('');
 function taskRow(t){const s=subj(t.sub),dc=dueClass(t);
- return `<li class="trow${t.st===2?' done':''}" data-task="${t.id}"><span class="dot s" style="--c:${s?s.c:'#6b7280'}"></span><span class="tt">${esc(t.t)}<small>${esc(s?s.n:'')}</small></span><span class="due ${dc}">${esc(dueText(t))}</span><button class="stat s${t.st||0}" data-stat="${t.id}" title="Trykk for å bytte status">${STATUS[t.st||0]}</button><button class="x" data-tdel="${t.id}" aria-label="Slett">×</button></li>`}
-function onTaskClick(e){const b=e.target.closest('[data-stat]');if(b){const t=st.tasks.find(x=>x.id===b.dataset.stat);t.st=((t.st||0)+1)%3;save();renderAll();if(t.st===2)toast('Levert 🎉',false);return}
+ return `<li class="trow${t.st===2?' done':''}" data-task="${t.id}"><span class="dot s" style="--c:${s?s.c:'#6b7280'}"></span><span class="tt">${esc(t.t)}<small>${esc(s?s.n:'')}</small></span><span class="due ${dc}">${esc(dueText(t))}</span>${t.st!==2&&(t.type==='prove'||/prøve|test|fagsamtale/i.test(t.t))?`<button class="sm" data-tlearn="${t.id}">Lær ↗</button>`:''}<button class="stat s${t.st||0}" data-stat="${t.id}" title="Trykk for å bytte status">${STATUS[t.st||0]}</button><button class="x" data-tdel="${t.id}" aria-label="Slett">×</button></li>`}
+function onTaskClick(e){const l=e.target.closest('[data-tlearn]');if(l){const t=st.tasks.find(x=>x.id===l.dataset.tlearn);if(t)openClaude(taskClaude(t));return}
+ const b=e.target.closest('[data-stat]');if(b){const t=st.tasks.find(x=>x.id===b.dataset.stat);t.st=((t.st||0)+1)%3;save();renderAll();if(t.st===2)toast('Levert 🎉',false);return}
  const x=e.target.closest('[data-tdel]');if(x){snap();st.tasks=st.tasks.filter(t=>t.id!==x.dataset.tdel);save();renderAll();toast('Innlevering slettet')}}
 function renderSkole(){
  $('as').innerHTML=subjOpts($('as').value);$('ps').innerHTML=subjOpts($('ps').value);
@@ -1183,7 +1207,7 @@ function renderSkole(){
  const ts=st.tasks.filter(t=>all||t.st!==2).sort((a,b)=>(a.st===2)-(b.st===2)||(a.d||'9').localeCompare(b.d||'9'));
  $('alist').innerHTML=ts.length?ts.map(taskRow).join(''):'<li class="empty">Ingen innleveringer. Legg til det neste du skal levere.</li>';
  $('plist').innerHTML=st.subj.map(s=>{const it=st.prac.filter(p=>p.sub===s.id);if(!it.length)return '';
-  return `<div class="subh"><span class="dot s" style="--c:${s.c}"></span>${esc(s.n)}</div><ul>${it.map(p=>`<li class="trow${p.done?' done':''}" data-p="${p.id}"><input type="checkbox" class="ck" ${p.done?'checked':''} aria-label="Kan det"><span class="tt">${esc(p.t)}${p.planned?`<small>Planlagt ${dt(p.planned).getDate()}. ${MN[dt(p.planned).getMonth()]}</small>`:''}</span>${p.done?'':'<button class="sm" data-pplan>Planlegg</button>'}<button class="x" data-pdel aria-label="Slett">×</button></li>`).join('')}</ul>`}).join('')||'<p class="empty">Ingenting å øve på ennå. Legg inn det du skal øve på, så kan du planlegge det inn i uka.</p>';
+  return `<div class="subh"><span class="dot s" style="--c:${s.c}"></span>${esc(s.n)}</div><ul>${it.map(p=>`<li class="trow${p.done?' done':''}" data-p="${p.id}"><input type="checkbox" class="ck" ${p.done?'checked':''} aria-label="Kan det"><span class="tt">${esc(p.t)}${p.planned?`<small>Planlagt ${dt(p.planned).getDate()}. ${MN[dt(p.planned).getMonth()]}</small>`:''}</span>${p.done?'':'<button class="sm" data-plearn>Lær ↗</button><button class="sm" data-pplan>Planlegg</button>'}<button class="x" data-pdel aria-label="Slett">×</button></li>`).join('')}</ul>`}).join('')||'<p class="empty">Ingenting å øve på ennå. Legg inn det du skal øve på, så kan du planlegge det inn i uka.</p>';
  $('slegend').innerHTML=st.subj.map(s=>`<span class="pill" style="--c:${s.c}">${esc(s.n)}</span>`).join('');
  const L=st.rec.filter(r=>r.k&&r.k.startsWith('fag:'));
  const show=[0,1,2,3,4].concat([5,6].filter(w=>L.some(r=>r.wd===w)));
@@ -1196,6 +1220,7 @@ $('pf').onsubmit=e=>{e.preventDefault();const t=$('pt').value.trim();if(!t)retur
 function onPracClick(e){const li=e.target.closest('[data-p]');if(!li)return;const p=st.prac.find(x=>x.id===li.dataset.p);if(!p)return;
  if(e.target.type==='checkbox'){p.done=e.target.checked;save();renderAll()}
  else if(e.target.hasAttribute('data-pdel')){snap();st.prac=st.prac.filter(x=>x!==p);save();renderAll();toast('Fjernet')}
+ else if(e.target.hasAttribute('data-plearn')){const s=subj(p.sub);openClaude(claudeURL(s?s.n:'',p.t,'',0,null))}
  else if(e.target.hasAttribute('data-pplan')){wk=mon(new Date());openBlock({d:key(planDay()),s:1020,e:1065,k:'fag:'+p.sub,t:'Øv: '+p.t,prac:p.id})}}
 $('plist').onclick=onPracClick;
 $('subjedit').onclick=()=>{fillSet();$('sov').classList.add('on');setTimeout(()=>$('subjsec').scrollIntoView({block:'start'}),50)};
