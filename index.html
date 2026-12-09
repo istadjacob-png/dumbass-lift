@@ -160,6 +160,19 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 .card{border:1px solid var(--line);border-radius:14px;padding:16px}
 .card.wide{grid-column:1/-1}
 .card h2{display:flex;align-items:center;gap:8px}.card h2 .sp{flex:1}.card h2 button{font-family:var(--bf);font-size:13px}
+.page#ovw{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.ocol{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media(max-width:820px){.page#ovw{grid-template-columns:minmax(0,1fr)}.ocol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
+.tl.cur{background:color-mix(in srgb,var(--c) 10%,var(--bg));font-weight:700}
+.hero{border-left:6px solid var(--c);cursor:pointer;padding:18px 20px}.hero .hk{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.hero h3{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}.hero .hs{color:var(--mut);font-size:15px}.hero .dprog{margin:12px 0 0}.hero .ha{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tll{list-style:none;margin:0;padding:0}.tl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0 9px 10px;border-left:3px solid var(--c);margin:4px 0;border-radius:2px;cursor:pointer}
+.tl:hover{background:var(--soft)}.tl .tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}.tl .te{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;padding-right:6px}
+.tl .tn small{color:var(--mut);font-size:12px;margin-left:4px}.tl.rt{opacity:.5;padding-top:4px;padding-bottom:4px;font-size:14px}.tl.past{--c:var(--line);color:var(--mut);font-size:14px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0 8px 10px;border-left:3px solid var(--c);margin:4px 0;list-style:none}
+.dl .tn{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px}.dl .tn small{display:block;color:var(--mut);font-size:12px}#odue{padding:0;margin:0}
+.gl{list-style:none;padding:0;margin:0}.gl li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}.gl .ck{margin-top:3px}
+details.more>summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:8px;list-style:none}details.more>summary::-webkit-details-marker{display:none}
+details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:column;gap:2px}details.card.more>summary b{font-size:19px}details.card.more>summary small{color:var(--mut);font-size:13px}details.card.more>summary::after{content:'Vis ▾';font-size:13px;color:var(--acc)}details.card.more[open]>summary::after{content:'Skjul ▴'}
 .hello{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .hello h2{font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.02em}
 .drow{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -402,7 +415,7 @@ input[type=color]{padding:2px;width:52px;min-height:44px;flex:none;cursor:pointe
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.1';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.2';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -1242,50 +1255,78 @@ $('le').oninput=()=>$('le').setCustomValidity('');
 $('ldel').onclick=()=>{snap();st.rec=st.rec.filter(r=>r.id!==les.id);save();$('lov').classList.remove('on');renderAll();toast('Time slettet')};
 
 /* ---------- oversikt ---------- */
+let ovToday=[];
 function renderOverview(){const now=new Date(),tk=key(now),w0=mon(now),keys=[0,1,2,3,4,5,6].map(i=>key(add(w0,i))),lm=liftMap(keys),L=liftData();
  const nm=now.getHours()*60+now.getMinutes();
  const pillOf=b=>{const m=b.k==='styrke'?lm[b.id]:null,sub=m?liftSub(m):'';return `<span class="pill${m&&m.done?' done':''}" style="--c:${colOf(b)}">${esc(titleOf(b))} <em>${fm(b.s)}${sub?' · '+esc(sub):''}</em></span>`};
- const dayPills=k=>{const bs=inst(k).sort((a,b)=>a.s-b.s),fag=bs.filter(b=>b.k&&b.k.startsWith('fag:')&&(b.rec||b.from)),rest=bs.filter(b=>!fag.includes(b));
+ const isRout=b=>/^pl-(morgen|medit|kveld)-/.test(b.rec||'');
+ const today=inst(tk).sort((a,b)=>a.s-b.s);ovToday=today;
+ const cur=today.find(b=>b.s<=nm&&b.e>nm&&!isRout(b))||today.find(b=>b.s>nm&&!isRout(b))||today.find(b=>b.e>nm);
+ const dur=m=>m>=60?`${Math.floor(m/60)} t${m%60?' '+m%60+' min':''}`:`${m} min`;
+ const actOf=b=>{const m=b.k==='styrke'?lm[b.id]:null;
+  if(m&&!m.done&&!m.miss)return `<button class="pri" data-open="${m.idx!=null?m.idx:''}">Åpne økt</button>`;
+  if(isStudy(b))return `<button class="pri" data-learn="${today.indexOf(b)}">Lær med Claude ↗</button>`;return ''};
+ let hero='';
+ if(cur){const now_=cur.s<=nm,pr=prog(cur),m=cur.k==='styrke'?lm[cur.id]:null;
+  hero=`<div class="card hero" style="--c:${colOf(cur)}" data-blk="${today.indexOf(cur)}"><div class="hk">${now_?`Nå · ${dur(cur.e-nm)} igjen`:`Neste · om ${dur(cur.s-nm)}`}</div>
+  <h3>${esc(titleOf(cur))}</h3><div class="hs">${fm(cur.s)}–${fm(cur.e)}${m&&liftSub(m)?' · '+esc(liftSub(m)):''}${pr?` · ${pr[0]} av ${pr[1]} punkter`:''}</div>
+  ${pr?`<div class="dprog"><i style="width:${pr[0]/pr[1]*100}%"></i></div>`:''}<div class="ha">${actOf(cur)}<button data-blk="${today.indexOf(cur)}">${pr?'Se sjekkliste':'Åpne'}</button></div></div>`}
+ else hero=`<div class="card hero" style="--c:var(--line)"><div class="hk">Resten av dagen</div><h3>Ingenting mer i dag</h3><div class="hs">Fri. Sjekk fristene til høyre.</div></div>`;
+ const past=today.filter(b=>b.e<=nm&&b!==cur),up=today.filter(b=>b.e>nm||b===cur);
+ const row=b=>{const pr=prog(b),m=b.k==='styrke'?lm[b.id]:null;
+  return `<li class="tl${isRout(b)?' rt':''}${b===cur?' cur':''}" data-blk="${today.indexOf(b)}" style="--c:${colOf(b)}"><span class="tm">${fm(b.s)}</span><span class="tn">${esc(titleOf(b))}${m&&liftSub(m)?` <small>${esc(liftSub(m))}</small>`:pr&&isStudy(b)?` <small>${pr[0]}/${pr[1]}</small>`:''}</span><span class="te">${fm(b.e)}</span></li>`};
+ const todayHtml=(past.length?`<li class="tl past" data-goto="uke"><span class="tm">✓</span><span class="tn">${past.length} ferdig i dag</span><span class="te"></span></li>`:'')
+  +(up.length?up.map(row).join(''):'')+(!today.length?'<li class="empty">Ingenting i kalenderen i dag.</li>':!up.length?'<li class="empty">Ingenting mer etter dette.</li>':'');
+ const restDays=keys.map((k,i)=>[k,i]).filter(([k])=>k>tk);
+ const weekPills=k=>{const bs=inst(k).filter(b=>!isRout(b)).sort((a,b)=>a.s-b.s),fag=bs.filter(b=>b.k&&b.k.startsWith('fag:')&&(b.rec||b.from)),rest=bs.filter(b=>!fag.includes(b));
   let h='';if(fag.length){const s=Math.min(...fag.map(b=>b.s)),e=Math.max(...fag.map(b=>b.e));h+=`<span class="pill" style="--c:var(--mut)">Skole <em>${fm(s)}–${fm(e)}</em></span>`}
-  h+=rest.map(pillOf).join('');h+=tasksOn(k).map(t=>{const s=subj(t.sub);return `<span class="pill" style="--c:${dueClass(t)==='late'?'var(--warn)':(s?s.c:'#6b7280')}">⚑ ${esc(t.t)}</span>`}).join('');return h||'<span class="note">Ingenting planlagt</span>'};
- const today=inst(tk).sort((a,b)=>a.s-b.s),next=today.filter(b=>b.e>nm);
- const todayHtml=today.length?today.map(b=>{const m=b.k==='styrke'?lm[b.id]:null,sub=m?liftSub(m):b.k&&b.k.startsWith('fag:')&&b.n?b.n:'';
-  return `<li class="trow${b.e<=nm?' done':''}"><span class="dot s" style="--c:${colOf(b)}"></span><span class="tt">${esc(titleOf(b))}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="due">${fm(b.s)}–${fm(b.e)}</span>${m&&!m.done&&!m.miss?`<button class="sm pri" data-open="${m.idx!=null?m.idx:''}">Åpne økt</button>`:''}</li>`}).join(''):'<li class="empty">Ingenting i kalenderen i dag.</li>';
+  h+=rest.map(pillOf).join('');h+=tasksOn(k).map(t=>`<span class="pill" style="--c:var(--warn)">⚑ ${esc(t.t)}</span>`).join('');return h||'<span class="note">Fri</span>'};
  // training this week
  const sb=keys.flatMap(k=>inst(k).filter(b=>b.k==='styrke')),done=sb.filter(b=>lm[b.id]&&lm[b.id].done).length;
  const wkSessions=L.hist.filter(h=>h&&!h.partial&&h.date&&key(new Date(h.date))>=keys[0]&&key(new Date(h.date))<=keys[6]).length;
  const bryt=keys.flatMap(k=>inst(k).filter(b=>b.k==='bryt')),brytDone=bryt.filter(b=>b.d<tk||(b.d===tk&&b.e<=nm)).length;
  const ints=keys.flatMap(k=>inst(k).filter(b=>b.k==='int')),intDone=ints.filter(b=>b.d<tk||(b.d===tk&&b.e<=nm)).length;
- const prog=(n,t,c,label,extra)=>`<div class="kv"><span>${label}</span><b>${n} av ${t}</b></div><div class="prog" style="--c:${c}"><i style="width:${t?Math.min(100,n/t*100):0}%"></i></div>${extra||''}`;
  const due=st.tasks.filter(t=>t.st!==2&&t.d&&dayDiff(tk,t.d)<=14).sort((a,b)=>a.d.localeCompare(b.d));
  const pr=st.prac.filter(p=>!p.done);
  const d=now;
+ const bar=(n,t,c,label)=>`<div class="kv"><span>${label}</span><b>${n} av ${t}</b></div><div class="prog" style="--c:${c}"><i style="width:${t?Math.min(100,n/t*100):0}%"></i></div>`;
+ const dueRow=t=>{const s=subj(t.sub),test=t.type==='prove'||/prøve|test|fagsamtale/i.test(t.t);
+  return `<li class="dl" style="--c:${s?s.c:'#6b7280'}"><span class="tn">${esc(t.t)}<small>${esc(s?s.n:'')}</small></span><span class="due ${dueClass(t)}">${esc(dueText(t))}</span>${test?`<button class="sm" data-tlearn="${t.id}">Lær ↗</button>`:''}</li>`};
  $('ovw').innerHTML=`
  <div class="hello"><h2>${DL[wdOf(d)]} ${d.getDate()}. ${MN[d.getMonth()]}</h2><span class="wk">Uke ${isoW(d)}</span></div>
- <div class="card"><h2>I dag<span class="sp"></span><button class="sm" data-goto="uke">Åpne uka</button></h2><ul>${todayHtml}</ul></div>
- <div class="card"><h2>Innleveringer<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><ul id="odue">${due.length?due.slice(0,6).map(taskRow).join(''):'<li class="empty">Ingenting de neste to ukene. 👌</li>'}</ul></div>
- <div class="card wide"><h2>Denne uka</h2>${keys.map((k,i)=>`<div class="drow${k===tk?' today':''}" data-day="${i}"><div class="dn">${DN[i]}<small>${dt(k).getDate()}. ${MN[dt(k).getMonth()]}</small></div><div class="pills">${dayPills(k)}</div></div>`).join('')}</div>
- <div class="card"><h2>Trening<span class="sp"></span><button class="sm" data-goto="trening">Åpne</button></h2>
-  ${prog(done,sb.length,st.cfg.cat.styrke,'Styrkeøkter logget',wkSessions>done?`<p class="note" style="margin:-4px 0 10px">${wkSessions} økter logget i treningsappen denne uka.</p>`:'')}
-  ${prog(brytDone,bryt.length,st.cfg.cat.bryt,'Brytetreninger')}
-  ${ints.length?prog(intDone,ints.length,st.cfg.cat.int,'Intervaller'):''}</div>
- <div class="card"><h2>Øving<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><div id="oprac">${pr.length?st.subj.map(s=>{const it=pr.filter(p=>p.sub===s.id).slice(0,3);return it.length?`<div class="subh"><span class="dot s" style="--c:${s.c}"></span>${esc(s.n)}</div><ul>${it.map(p=>`<li class="trow" data-p="${p.id}"><input type="checkbox" class="ck" aria-label="Kan det"><span class="tt">${esc(p.t)}${p.planned?`<small>Planlagt ${dt(p.planned).getDate()}. ${MN[dt(p.planned).getMonth()]}</small>`:''}</span><button class="sm" data-pplan>Planlegg</button></li>`).join('')}</ul>`:''}).join(''):'<p class="empty">Ingenting å øve på. Legg til under Skole.</p>'}</div></div>
-
- <div class="card wide" id="ogr"><h2>Bryteplan 2026–2029<span class="sp"></span><button class="sm" data-grcopy>Kopier solo-prompt</button></h2>
-  ${(()=>{const ph=GR.phases.find(p=>tk<=p.to);return `<p class="grph"><b>Nå: ${ph.p}.</b> ${ph.f}. Mattetid ${ph.m} økter i uka. Konkurranser: ${ph.k}.</p>`})()}
+ <div class="ocol">
+ ${hero.replace('class="card hero"','class="card hero o1"')}
+ <div class="card o2"><h2>I dag<span class="sp"></span><button class="sm" data-goto="uke">Kalender</button></h2><ul class="tll">${todayHtml}</ul></div>
+ ${restDays.length?`<div class="card o4"><h2>Resten av uka</h2>${restDays.map(([k,i])=>`<div class="drow" data-day="${i}"><div class="dn">${DN[i]}<small>${dt(k).getDate()}. ${MN[dt(k).getMonth()]}</small></div><div class="pills">${weekPills(k)}</div></div>`).join('')}</div>`:''}
+ </div>
+ <div class="ocol">
+ <div class="card o3"><h2>Frister og prøver<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><ul id="odue">${due.length?due.slice(0,6).map(dueRow).join(''):'<li class="empty">Ingenting de neste to ukene. 👌</li>'}</ul></div>
+ <div class="card o5"><h2>Trening denne uka<span class="sp"></span><button class="sm" data-goto="trening">Åpne</button></h2>
+  ${bar(Math.max(done,wkSessions),sb.length,st.cfg.cat.styrke,'Styrke')}
+  ${bar(brytDone,bryt.length,st.cfg.cat.bryt,'Bryting')}
+  ${ints.length?bar(intDone,ints.length,st.cfg.cat.int,'Intervaller'):''}</div>
+ ${pr.length?`<div class="card o3"><h2>Øving<span class="sp"></span><button class="sm" data-goto="skole">Alle</button></h2><ul id="oprac">${pr.slice(0,5).map(p=>{const s=subj(p.sub);return `<li class="trow" data-p="${p.id}"><input type="checkbox" class="ck" aria-label="Kan det"><span class="tt">${esc(p.t)}<small>${esc(s?s.n:'')}</small></span><button class="sm" data-plearn>Lær ↗</button></li>`}).join('')}</ul></div>`:''}
+ <div class="card o6"><h2>Mål</h2><ul id="ogoals" class="gl">${st.goals.filter(g=>!g.done).map(g=>`<li data-g="${g.id}"><input type="checkbox" class="ck" aria-label="Nådd"><span>${esc(g.t)}</span></li>`).join('')}</ul>
+  <details class="more"><summary>Endre mål</summary><ul>${st.goals.map(g=>`<li class="trow${g.done?' done':''}" data-g="${g.id}"><input type="checkbox" class="ck" ${g.done?'checked':''} aria-label="Nådd"><span class="tt">${esc(g.t)}</span><button class="x" data-gdel aria-label="Slett">×</button></li>`).join('')}</ul>
+  <form class="add" id="gf" style="margin-top:8px"><input id="gi" placeholder="Nytt mål…" autocomplete="off"><button class="pri">Legg til</button></form></details></div>
+  <details class="card more o7" id="ogr"><summary><b>Bryteplan 2026–2029</b><small>${(()=>{const ph=GR.phases.find(p=>tk<=p.to);return 'Nå: '+esc(ph.p)})()}</small></summary>
+  <div style="margin:10px 0"><button class="sm" data-grcopy>Kopier solo-prompt</button></div>
+  ${(()=>{const ph=GR.phases.find(p=>tk<=p.to);return `<p class="grph">${ph.f}. Mattetid ${ph.m} økter i uka. Konkurranser: ${ph.k}.</p>`})()}
   <ul class="grl"><li>Legg deg 22:30. Du trenger 8–10 timer søvn.</li><li>Maks ca. 255 mg koffein om dagen, ingenting etter 15:00.</li><li>Én lett uke hver 4. uke.</li><li>Konkurrer på naturlig vekt (87 kg). Ingen raske vektkutt.</li></ul>
   <details class="grt"><summary>Tester hver 3. måned · neste ${(()=>{const n=GR.periods.find(p=>p>=tk.slice(0,7))||GR.periods[GR.periods.length-1];const [y,m]=n.split('-');return MN[+m-1]+' '+y})()}</summary>
   <div class="gts"><table class="gt"><tr><th>Test</th>${GR.periods.map(p=>{const [y,m]=p.split('-');return `<th>${MN[+m-1]} ${y.slice(2)}</th>`}).join('')}</tr>
-  ${GR.tests.map(t=>`<tr><td>${t}</td>${GR.periods.map(p=>`<td><input data-test="${esc(t)}|${p}" value="${esc(st.tests[t+'|'+p]||'')}" aria-label="${esc(t)} ${p}"></td>`).join('')}</tr>`).join('')}</table></div></details></div>
- <div class="card"><h2>Mål</h2><ul id="ogoals">${st.goals.map(g=>`<li class="trow${g.done?' done':''}" data-g="${g.id}"><input type="checkbox" class="ck" ${g.done?'checked':''} aria-label="Nådd"><span class="tt">${esc(g.t)}</span><button class="x" data-gdel aria-label="Slett">×</button></li>`).join('')}</ul>
-  <form class="add" id="gf" style="margin-top:8px"><input id="gi" placeholder="Nytt mål…" autocomplete="off"><button class="pri">Legg til</button></form></div>`;
+  ${GR.tests.map(t=>`<tr><td>${t}</td>${GR.periods.map(p=>`<td><input data-test="${esc(t)}|${p}" value="${esc(st.tests[t+'|'+p]||'')}" aria-label="${esc(t)} ${p}"></td>`).join('')}</tr>`).join('')}</table></div></details></details>
+ </div>
+`;
 }
 $('ovw').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){go(g.dataset.goto);return}
  if(e.target.closest('[data-grcopy]')){navigator.clipboard.writeText(GR.prompt).then(()=>toast('Prompten er kopiert. Fyll ut klammene',false),()=>toast('Kunne ikke kopiere',false));return}
  const o=e.target.closest('[data-open]');if(o){openLift(o.dataset.open===''?null:+o.dataset.open);return}
+ const ln=e.target.closest('[data-learn]');if(ln){const b=ovToday[+ln.dataset.learn];if(b)openClaude(blockClaude(b));return}
  if(e.target.closest('#odue')){onTaskClick(e);return}
  if(e.target.closest('#oprac')){onPracClick(e);return}
  const gl=e.target.closest('[data-g]');if(gl){const gg=st.goals.find(x=>x.id===gl.dataset.g);if(e.target.type==='checkbox'){gg.done=e.target.checked;save();renderOverview()}else if(e.target.hasAttribute('data-gdel')){snap();st.goals=st.goals.filter(x=>x!==gg);save();renderOverview();toast('Mål slettet')}return}
+ const bk=e.target.closest('[data-blk]');if(bk){const b=ovToday[+bk.dataset.blk];if(b)openDetail(b);return}
  const dr=e.target.closest('.drow');if(dr){wk=mon(new Date());sel=+dr.dataset.day;go('uke')}});
 $('ovw').addEventListener('input',e=>{const t=e.target.dataset&&e.target.dataset.test;if(!t)return;const v=e.target.value.trim();if(v)st.tests[t]=v;else delete st.tests[t];save()});
 $('ovw').addEventListener('submit',e=>{if(e.target.id!=='gf')return;e.preventDefault();const v=$('gi').value.trim();if(!v)return;st.goals.push({id:uid(),t:v,done:false});save();renderOverview()});
