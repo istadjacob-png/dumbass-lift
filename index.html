@@ -128,6 +128,7 @@ label,.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight
 .steps label.st.done>span{color:var(--mut);text-decoration:line-through}
 .steps small{display:block;color:var(--mut);font-size:13px}
 .steps a{color:var(--acc);font-weight:600}
+.pv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;margin-bottom:10px}.pv>div{flex:1 1 200px;min-width:0}.pv b{display:block;font-size:16px}.pv span{font-size:13px;color:var(--mut)}
 .qlv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:64px}.qlv b{font-size:17px}.qlv span{font-weight:400;font-size:14px;color:var(--mut)}.qlv em{font-style:normal;font-size:13px;color:var(--acc)}
 .qq{font-size:20px!important;line-height:1.3}
 .qopt{text-align:left;font-weight:600;padding:10px 14px;min-height:52px;line-height:1.3}
@@ -288,6 +289,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
   </div>
   <div class="card">
     <h2>Øv til prøver</h2>
+    <div id="provl"></div>
     <button type="button" class="qlv" id="quizb" style="width:100%"><b>Muskler og skjelett</b><span>Treningslære · Lett, Medium eller Jacob-nivå</span></button>
   </div>
   <div class="card">
@@ -415,7 +417,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.6';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.7';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -750,6 +752,11 @@ function trainEnglish(s){Object.keys(TERM_EN).forEach(k=>{if(/bryting i morgen/.
 function detailRoutines(s){const map={'pl-morgen-':'morgen','pl-medit-':'medit','pl-kveld-':'kveld','pl-rydd-':'rydd'};
  s.rec.forEach(r=>{const p=Object.keys(map).find(x=>r.id.startsWith(x));if(!p)return;const k=map[p];if(!r.n||r.n===PLAN_OLD[k])r.n=PLAN[k]});
  s.blocks.forEach(b=>{const k=Object.keys(PLAN_OLD).find(k=>b.n===PLAN_OLD[k]);if(k)b.n=PLAN[k]})}
+function addTeams1(s){const tk=key(new Date()),F=n=>subjFor(n,s.subj);
+ const add=(src,n,t,d,type)=>{const sb=F(n);if(!sb||s.tasks.some(x=>x.src===src))return;s.tasks.push({id:uid(),src,sub:sb.id,t,d,st:0,type:type||''})};
+ add('teams-norsk-muntlig','Norsk','Muntlig innlevering om liv og/eller død','2026-12-15');
+ add('teams-tl-obs','Treningsledelse','Innlevering observasjonsskjema','2027-01-19');
+ const m=s.tasks.find(x=>x.src==='matte-prove-des26');if(m&&!/kap/.test(m.t))m.t='Matteprøve (terminprøve) kap. 1–3A – mandag 14. eller onsdag 16.? Eksempelprøve + sjekkliste i Teams'}
 function addHistProve(s){const h=subjFor('Historie',s.subj);if(!h||s.tasks.some(t=>t.src==='hist-prove-des26'))return;
  s.tasks.push({id:uid(),src:'hist-prove-des26',sub:h.id,t:'Historieprøve / fagsamtale: vikingtid, norsk og europeisk middelalder, svartedauden',d:'2026-12-11',st:0,type:'prove'})}
 function workWeekend1(s){const tk=key(new Date());if(tk>'2026-12-13')return;
@@ -847,6 +854,7 @@ if(!st.mig.jobbhelg1){workWeekend1(st);st.mig.jobbhelg1=1;Store.save()}
 if(!st.mig.rutine2){detailRoutines(st);st.mig.rutine2=1;Store.save()}
 if(!st.mig.en1){trainEnglish(st);st.mig.en1=1;Store.save()}
 if(!st.mig.histprove1){addHistProve(st);st.mig.histprove1=1;Store.save()}
+if(!st.mig.teams1){addTeams1(st);st.mig.teams1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
@@ -1281,6 +1289,10 @@ function renderSkole(){
  $('alist').innerHTML=ts.length?ts.map(taskRow).join(''):'<li class="empty">Ingen innleveringer. Legg til det neste du skal levere.</li>';
  $('plist').innerHTML=st.subj.map(s=>{const it=st.prac.filter(p=>p.sub===s.id);if(!it.length)return '';
   return `<div class="subh"><span class="dot s" style="--c:${s.c}"></span>${esc(s.n)}</div><ul>${it.map(p=>`<li class="trow${p.done?' done':''}" data-p="${p.id}"><input type="checkbox" class="ck" ${p.done?'checked':''} aria-label="Kan det"><span class="tt">${esc(p.t)}${p.planned?`<small>Planlagt ${dt(p.planned).getDate()}. ${MN[dt(p.planned).getMonth()]}</small>`:''}</span>${p.done?'':'<button class="sm" data-plearn>Lær ↗</button><button class="sm" data-pplan>Planlegg</button>'}<button class="x" data-pdel aria-label="Slett">×</button></li>`).join('')}</ul>`}).join('')||'<p class="empty">Ingenting å øve på ennå. Legg inn det du skal øve på, så kan du planlegge det inn i uka.</p>';
+ const isTest=t=>t.type==='prove'||/prøve|fagsamtale|\btest\b/i.test(t.t),tk0=key(new Date());
+ const pv=st.tasks.filter(t=>t.st!==2&&isTest(t)&&(!t.d||t.d>=tk0)).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
+ $('provl').innerHTML=pv.map(t=>{const sb=subj(t.sub),n=t.d?dayDiff(tk0,t.d):null;
+  return `<div class="pv" style="--c:${sb?sb.c:'#6b7280'}"><div><b>${esc(t.t)}</b><span>${esc(sb?sb.n:'')} · ${esc(dueText(t))}${n!=null?` · ${n===0?'i dag':n===1?'i morgen':'om '+n+' dager'}`:''}</span></div><button class="pri" data-plearnt="${t.id}">Øv med Claude ↗</button></div>`}).join('');
  $('slegend').innerHTML=st.subj.map(s=>`<span class="pill" style="--c:${s.c}">${esc(s.n)}</span>`).join('');
  const L=st.rec.filter(r=>r.k&&r.k.startsWith('fag:'));
  const show=[0,1,2,3,4].concat([5,6].filter(w=>L.some(r=>r.wd===w)));
@@ -1296,6 +1308,7 @@ function onPracClick(e){const li=e.target.closest('[data-p]');if(!li)return;cons
  else if(e.target.hasAttribute('data-plearn')){const s=subj(p.sub);openClaude(claudeURL(s?s.n:'',p.t,'',0,null))}
  else if(e.target.hasAttribute('data-pplan')){wk=mon(new Date());openBlock({d:key(planDay()),s:1020,e:1065,k:'fag:'+p.sub,t:'Øv: '+p.t,prac:p.id})}}
 $('plist').onclick=onPracClick;
+$('provl').onclick=e=>{const b=e.target.closest('[data-plearnt]');if(!b)return;const t=st.tasks.find(x=>x.id===b.dataset.plearnt);if(t)openClaude(taskClaude(t))};
 $('subjedit').onclick=()=>{fillSet();$('sov').classList.add('on');setTimeout(()=>$('subjsec').scrollIntoView({block:'start'}),50)};
 /* lessons (timetable) */
 let les=null;
