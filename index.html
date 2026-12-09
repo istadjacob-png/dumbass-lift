@@ -415,7 +415,7 @@ details.card.more>summary{margin:0;color:inherit;display:flex;flex-direction:col
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Angre</button></div>
 
 <script>
-const APP_BUILD='2026-12-09.5';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
+const APP_BUILD='2026-12-09.6';  // bump on every deploy — drives auto-update (also read by old LIFT clients)
 {
 /* ---------- constants & helpers ---------- */
 const LS='dumbass_plan';
@@ -750,6 +750,8 @@ function trainEnglish(s){Object.keys(TERM_EN).forEach(k=>{if(/bryting i morgen/.
 function detailRoutines(s){const map={'pl-morgen-':'morgen','pl-medit-':'medit','pl-kveld-':'kveld','pl-rydd-':'rydd'};
  s.rec.forEach(r=>{const p=Object.keys(map).find(x=>r.id.startsWith(x));if(!p)return;const k=map[p];if(!r.n||r.n===PLAN_OLD[k])r.n=PLAN[k]});
  s.blocks.forEach(b=>{const k=Object.keys(PLAN_OLD).find(k=>b.n===PLAN_OLD[k]);if(k)b.n=PLAN[k]})}
+function addHistProve(s){const h=subjFor('Historie',s.subj);if(!h||s.tasks.some(t=>t.src==='hist-prove-des26'))return;
+ s.tasks.push({id:uid(),src:'hist-prove-des26',sub:h.id,t:'Historieprøve / fagsamtale: vikingtid, norsk og europeisk middelalder, svartedauden',d:'2026-12-11',st:0,type:'prove'})}
 function workWeekend1(s){const tk=key(new Date());if(tk>'2026-12-13')return;
  const insts=k=>{const wd=wdOf(dt(k));return s.blocks.filter(b=>b.d===k).concat(s.rec.filter(r=>r.on!==false&&r.wd===wd&&!s.skip[r.id+'|'+k]&&!(r.from&&k<r.from)).map(r=>({...r,rec:r.id,d:k})))};
  const rout=b=>/^pl-(morgen|medit|kveld)-/.test(b.rec||'');
@@ -844,6 +846,7 @@ if(!st.mig.kjor1){addKjoring(st);st.mig.kjor1=1;Store.save()}
 if(!st.mig.jobbhelg1){workWeekend1(st);st.mig.jobbhelg1=1;Store.save()}
 if(!st.mig.rutine2){detailRoutines(st);st.mig.rutine2=1;Store.save()}
 if(!st.mig.en1){trainEnglish(st);st.mig.en1=1;Store.save()}
+if(!st.mig.histprove1){addHistProve(st);st.mig.histprove1=1;Store.save()}
 const save=()=>Store.save();
 let undoSnap=null,tTimer;
 const snap=()=>{undoSnap=JSON.stringify(st)};
